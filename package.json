@@ -4,7 +4,7 @@
   "description": "A unit of measurement converter for javascript",
   "main": "./metric.min.js",
   "scripts": {
-    "clean": "rm ./metric.min.js",
+    "clean": "rm -f ./metric.min.js",
     "jshint:build": "jshint --reporter=node_modules/jshint-stylish ./metric.js",
     "jshint": "npm run jshint:build",
     "uglify:build": "uglifyjs ./metric.js --compress --mangle -o ./metric.min.js",
@@ -30,8 +30,12 @@
   },
   "homepage": "https://github.com/ianramosc/metric.js#readme",
   "devDependencies": {
-    "jshint": "^2.9.1",
-    "jshint-stylish": "^2.1.0",
-    "uglify-js": "^2.6.2"
+    "jshint": "^2.13.6",
+    "jshint-stylish": "^2.2.1",
+    "uglify-js": "^3.19.3"
+  },
+  "overrides": {
+    "lodash": "^4.18.1",
+    "minimatch": "^3.1.5"
   }
 }
