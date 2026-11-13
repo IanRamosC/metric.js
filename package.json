@@ -1,42 +1,73 @@
 {
   "name": "metricjs",
-  "version": "1.0.1",
-  "description": "A unit of measurement converter for javascript",
-  "main": "./metric.min.js",
+  "version": "2.0.0-beta.0",
+  "description": "Typed, dependency-free unit of measurement conversion for JavaScript",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.cts",
+  "unpkg": "./dist/metric.min.js",
+  "jsdelivr": "./dist/metric.min.js",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
-    "clean": "rm -f ./metric.min.js",
-    "jshint:build": "jshint --reporter=node_modules/jshint-stylish ./metric.js",
-    "jshint": "npm run jshint:build",
-    "uglify:build": "uglifyjs ./metric.js --compress --mangle -o ./metric.min.js",
-    "uglify": "npm run uglify:build",
-    "build": "npm run clean && npm run jshint && npm run uglify",
-    "test": "node --test"
+    "build": "rm -rf dist && tsdown",
+    "lint": "eslint .",
+    "typecheck": "tsc -p .",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "test:types": "tsc -p test/types",
+    "check:package": "publint && attw --pack . --profile node16",
+    "size": "node scripts/size.mjs",
+    "version": "node scripts/sync-version.mjs && git add src/version.ts"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ianramosc/metric.js.git"
+    "url": "git+https://github.com/IanRamosC/metric.js.git"
   },
   "keywords": [
+    "unit",
+    "units",
+    "conversion",
     "converter",
-    "unit of measurement"
+    "unit-conversion",
+    "measurement",
+    "typescript"
   ],
   "author": {
     "name": "Ian Ramos",
-    "email": "ianramosc@gmail.com",
-    "url": "https://ianramosc.github.io/"
+    "email": "contact@ianr.dev",
+    "url": "https://ianr.dev"
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/ianramosc/metric.js/issues"
+    "url": "https://github.com/IanRamosC/metric.js/issues"
   },
-  "homepage": "https://github.com/ianramosc/metric.js#readme",
+  "homepage": "https://ianramosc.github.io/metric.js",
   "devDependencies": {
-    "jshint": "^2.13.6",
-    "jshint-stylish": "^2.2.1",
-    "uglify-js": "^3.19.3"
-  },
-  "overrides": {
-    "lodash": "^4.18.1",
-    "minimatch": "^3.1.5"
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.7",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
   }
 }

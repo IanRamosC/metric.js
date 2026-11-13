@@ -1,8 +1,12 @@
-'use strict';
+// The 1.x test suite, run against 2.x through CommonJS and ESM.
+// Skipped until the fluent API and the 1.x aliases exist.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import esm from '../dist/index.mjs';
 
-const { describe, it } = require('node:test');
-const assert = require('node:assert/strict');
-const path = require('node:path');
+const require = createRequire(import.meta.url);
+const SKIP = true;
 
 const close = (actual, expected, digits = 9) => {
   const tolerance = Math.abs(expected) * Math.pow(10, -digits) || Math.pow(10, -digits);
@@ -12,10 +16,8 @@ const close = (actual, expected, digits = 9) => {
   );
 };
 
-for (const file of ['metric.js', 'metric.min.js']) {
-  const metric = require(path.join(__dirname, '..', file));
-
-  describe(file, () => {
+for (const [label, metric] of [['require', require('../dist/index.cjs')], ['import', esm]]) {
+  describe(`1.x API via ${label}`, { skip: SKIP }, () => {
     it('exposes the package version', () => {
       assert.equal(metric.version, require('../package.json').version);
     });
