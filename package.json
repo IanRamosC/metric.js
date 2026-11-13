@@ -9,7 +9,8 @@
     "jshint": "npm run jshint:build",
     "uglify:build": "uglifyjs ./metric.js --compress --mangle -o ./metric.min.js",
     "uglify": "npm run uglify:build",
-    "build": "npm run clean && npm run jshint && npm run uglify"
+    "build": "npm run clean && npm run jshint && npm run uglify",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
