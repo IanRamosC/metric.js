@@ -1,0 +1,131 @@
+import { MetricError, show } from './errors.js';
+import { TABLES, type Dimension, type System, type UnitDef, type UnitKey } from './units/index.js';
+
+export interface ResolvedUnit extends UnitDef {
+  readonly dimension: Dimension;
+  readonly offset: number;
+  readonly aliases: readonly string[];
+}
+
+/** Public description of a unit. */
+export interface UnitInfo {
+  readonly symbol: string;
+  readonly name: string;
+  readonly plural: string;
+  readonly dimension: Dimension;
+  readonly system: System;
+  readonly aliases: readonly string[];
+  readonly note?: string;
+}
+
+const DIMENSIONS = Object.keys(TABLES) as Dimension[];
+const ALL: ResolvedUnit[] = [];
+const BY_DIMENSION = new Map<Dimension, ResolvedUnit[]>();
+/** Symbols and aliases: case-sensitive. */
+const EXACT = new Map<string, ResolvedUnit>();
+/** Names and plurals: case-insensitive. */
+const FOLDED = new Map<string, ResolvedUnit>();
+
+for (const dimension of DIMENSIONS) {
+  const list: ResolvedUnit[] = [];
+  for (const def of TABLES[dimension] as readonly UnitDef[]) {
+    const unit: ResolvedUnit = Object.freeze({
+      ...def,
+      dimension,
+      offset: def.offset ?? 0,
+      aliases: Object.freeze([...(def.aliases ?? [])]),
+    });
+    list.push(unit);
+    ALL.push(unit);
+    for (const key of [unit.symbol, ...unit.aliases]) EXACT.set(key, unit);
+    for (const key of [unit.name, unit.plural]) FOLDED.set(key.toLowerCase(), unit);
+  }
+  BY_DIMENSION.set(dimension, list);
+}
+
+export const lookup = (unit: string): ResolvedUnit | undefined =>
+  EXACT.get(unit) ?? FOLDED.get(unit.toLowerCase());
+
+const distance = (a: string, b: string): number => {
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(
+        (previous[j] ?? 0) + 1,
+        (current[j - 1] ?? 0) + 1,
+        (previous[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+    previous = current;
+  }
+  return previous[b.length] ?? 0;
+};
+
+/**
+ * Closest known spelling within 2 edits, compared case-insensitively.
+ * Ties go to the smaller case-sensitive distance, then to table order.
+ */
+export const suggest = (unit: string): string | undefined => {
+  const folded = unit.toLowerCase();
+  let best: { key: string; score: number; exact: number } | undefined;
+  for (const candidate of ALL) {
+    for (const key of [candidate.symbol, ...candidate.aliases, candidate.name, candidate.plural]) {
+      const score = distance(folded, key.toLowerCase());
+      if (score > 2) continue;
+      const exact = distance(unit, key);
+      if (!best || score < best.score || (score === best.score && exact < best.exact)) {
+        best = { key, score, exact };
+      }
+    }
+  }
+  return best?.key;
+};
+
+export const findUnit = (unit: unknown): ResolvedUnit => {
+  if (typeof unit !== 'string') {
+    throw new MetricError('UNKNOWN_UNIT', `Expected a unit name, got ${show(unit)}.`);
+  }
+  const found = lookup(unit);
+  if (found) return found;
+  const hint = suggest(unit);
+  throw new MetricError('UNKNOWN_UNIT', `Unknown unit ${JSON.stringify(unit)}.${hint ? ` Did you mean ${JSON.stringify(hint)}?` : ''}`);
+};
+
+export const unitsIn = (dimension: Dimension): readonly ResolvedUnit[] => BY_DIMENSION.get(dimension) ?? [];
+
+export const info = (unit: ResolvedUnit): UnitInfo =>
+  Object.freeze({
+    symbol: unit.symbol,
+    name: unit.name,
+    plural: unit.plural,
+    dimension: unit.dimension,
+    system: unit.system,
+    aliases: unit.aliases,
+    ...(unit.note === undefined ? {} : { note: unit.note }),
+  });
+
+/** The 13 dimension names. */
+export const dimensions = (): Dimension[] => [...DIMENSIONS];
+
+/** Every unit, or the units of one dimension, in table order. */
+export const units = (dimension?: Dimension): UnitInfo[] => {
+  if (dimension === undefined) return ALL.map(info);
+  const list = BY_DIMENSION.get(dimension);
+  if (!list) {
+    throw new MetricError(
+      'UNKNOWN_DIMENSION',
+      `Unknown dimension ${show(dimension)}. Expected one of: ${DIMENSIONS.join(', ')}.`,
+    );
+  }
+  return list.map(info);
+};
+
+/** Look up a unit by symbol, alias, name or plural. Returns undefined if unknown. */
+export const describe = (unit: string): UnitInfo | undefined => {
+  const found = typeof unit === 'string' ? lookup(unit) : undefined;
+  return found && info(found);
+};
+
+/** Type guard for unit strings that come from users or config. */
+export const isUnit = (unit: string): unit is UnitKey => typeof unit === 'string' && lookup(unit) !== undefined;
