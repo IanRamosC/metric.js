@@ -43,8 +43,10 @@ for (const dimension of DIMENSIONS) {
   BY_DIMENSION.set(dimension, list);
 }
 
-export const lookup = (unit: string): ResolvedUnit | undefined =>
-  EXACT.get(unit) ?? FOLDED.get(unit.toLowerCase());
+export const lookup = (unit: string): ResolvedUnit | undefined => {
+  const key = unit.trim();
+  return EXACT.get(key) ?? FOLDED.get(key.toLowerCase());
+};
 
 const distance = (a: string, b: string): number => {
   let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -63,16 +65,19 @@ const distance = (a: string, b: string): number => {
 };
 
 /**
- * Closest known spelling within 2 edits, compared case-insensitively.
- * Ties go to the smaller case-sensitive distance, then to table order.
+ * Closest known spelling, compared case-insensitively, allowing one edit per
+ * four characters (at least one). Ties go to the smaller case-sensitive
+ * distance, then to table order.
  */
 export const suggest = (unit: string): string | undefined => {
+  unit = unit.trim();
   const folded = unit.toLowerCase();
+  const limit = Math.max(1, Math.floor(unit.length / 4));
   let best: { key: string; score: number; exact: number } | undefined;
   for (const candidate of ALL) {
     for (const key of [candidate.symbol, ...candidate.aliases, candidate.name, candidate.plural]) {
       const score = distance(folded, key.toLowerCase());
-      if (score > 2) continue;
+      if (score > limit) continue;
       const exact = distance(unit, key);
       if (!best || score < best.score || (score === best.score && exact < best.exact)) {
         best = { key, score, exact };
