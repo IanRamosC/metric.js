@@ -304,56 +304,56 @@
 
   };
 
-  var basicConversion = function(toName){
-    var baseTo = UNITS[Metric.value.type][toName];
-    var baseFrom = UNITS[Metric.value.type][Metric.value.name];
+  var basicConversion = function(current, toName){
+    var baseTo = UNITS[current.type][toName];
+    var baseFrom = UNITS[current.type][current.name];
 
-    return (Metric.value.value * baseFrom.base) / baseTo.base;
+    return (current.value * baseFrom.base) / baseTo.base;
   };
 
   var basicConverterCreator = function(name) {
-    return function() {
-      return basicConversion(name);
+    return function(current) {
+      return basicConversion(current, name);
     };
   };
 
-  var temperatureConversion = function(toName) {
-    if(toName === Metric.value.name) {
-      return Metric.value.value;
+  var temperatureConversion = function(current, toName) {
+    if(toName === current.name) {
+      return current.value;
     } else {
-      switch(Metric.value.name) {
+      switch(current.name) {
         case 'c':
-          return (toName === 'k') ? Metric.value.value + 273.15 : Metric.value.value * (9 / 5) + 32;
+          return (toName === 'k') ? current.value + 273.15 : current.value * (9 / 5) + 32;
         case 'k':
-          return (toName === 'f') ? (Metric.value.value - 273.15) * (9 / 5) + 32 : Metric.value.value - 273.15;
+          return (toName === 'f') ? (current.value - 273.15) * (9 / 5) + 32 : current.value - 273.15;
         case 'f':
-          return (toName === 'c') ? (Metric.value.value - 32) / (9 / 5) : (Metric.value.value - 32) / (9 / 5) + 273.15;
+          return (toName === 'c') ? (current.value - 32) / (9 / 5) : (current.value - 32) / (9 / 5) + 273.15;
       }
     }
   };
 
   var temperatureConverterCreator = function(name) {
-    return function() {
-      return temperatureConversion(name);
+    return function(current) {
+      return temperatureConversion(current, name);
     };
   };
 
-  var angleConversion =  function(toName) {
-    if(toName === Metric.value.name) {
-      return Metric.value.value;
+  var angleConversion = function(current, toName) {
+    if(toName === current.name) {
+      return current.value;
     } else {
-      switch(Metric.value.name) {
+      switch(current.name) {
         case 'deg':
-          return Metric.value.value * (Math.PI / 180);
+          return current.value * (Math.PI / 180);
         case 'rad':
-          return Metric.value.value * (180 / Math.PI);
+          return current.value * (180 / Math.PI);
       }
     }
   };
 
   var angleConverterCreator = function(name) {
-    return function() {
-      return angleConversion(name);
+    return function(current) {
+      return angleConversion(current, name);
     };
   };
 
@@ -441,17 +441,27 @@
 
   var helperCreator = function(name, type) {
     return function(value) {
-      var _this  = this;
+      var current = {
+        name: name,
+        value: isValidNum(value),
+        type: type
+      };
 
-      if (isValidNum(value) || Number(value) === 0) {
-        _this.setValue({
-          name: name,
-          value: Number(value),
-          type: type
-        });
-      }
+      // Kept so `metric.value` still reflects the last value, as before
+      Metric.setValue(current);
 
-      return converter[type];
+      // Each call gets its own converters bound to its own value, so a
+      // stored result is not affected by later calls
+      var methods = converter[type];
+      var bound = {};
+
+      Object.keys(methods).forEach(function(method) {
+        bound[method] = function() {
+          return methods[method](current);
+        };
+      });
+
+      return bound;
     };
   };
 

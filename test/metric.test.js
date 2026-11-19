@@ -72,6 +72,25 @@ for (const file of ['metric.js', 'metric.min.js']) {
       close(metric.meters('2').toCentimeters(), 200);
     });
 
+    it('keeps each value independent of later calls', () => {
+      const length = metric.meters(5);
+      const temperature = metric.celsius(100);
+      metric.kilometers(1);
+      metric.fahrenheit(0);
+      close(length.toCentimeters(), 500);
+      close(temperature.toKelvin(), 373.15);
+    });
+
+    it('works when a helper is destructured', () => {
+      const { meters } = metric;
+      close(meters(2).toCentimeters(), 200);
+    });
+
+    it('still exposes the last value set', () => {
+      metric.grams(3);
+      assert.deepEqual(metric.value, { name: 'g', value: 3, type: 'mass' });
+    });
+
     it('throws on invalid input', () => {
       assert.throws(() => metric.meters(null), /null/);
       assert.throws(() => metric.meters(undefined), /only numbers/);
