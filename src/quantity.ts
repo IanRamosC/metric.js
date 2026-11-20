@@ -1,6 +1,6 @@
 import { MetricError } from './errors.js';
-import { findUnit, type ResolvedUnit } from './registry.js';
-import { TABLES, type Dimension, type DimensionOf, type UnitKey } from './units/index.js';
+import { findUnit, unitsIn, type ResolvedUnit } from './registry.js';
+import { TABLES, type Dimension, type DimensionOf, type System, type UnitKey } from './units/index.js';
 import { toNumber } from './value.js';
 
 const significant = (x: number): number => Number(x.toPrecision(15));
@@ -22,6 +22,22 @@ export const convertValue = (value: number, from: ResolvedUnit, to: ResolvedUnit
   }
   return result + 0;
 };
+
+export interface BestOptions<D extends Dimension> {
+  /** Measurement system to pick from. Defaults to the source unit's. */
+  readonly system?: System;
+  /** Pick from exactly these units instead. */
+  readonly units?: readonly UnitKey<D>[];
+}
+
+export interface FormatOptions {
+  /** Maximum fraction digits, 0 to 20. Default 2. */
+  readonly digits?: number;
+  /** `short` uses the symbol (`1.5 km`), `long` the name (`1.5 kilometers`). */
+  readonly style?: 'short' | 'long';
+  /** Any locale `Intl.NumberFormat` accepts. Defaults to `en-US`, so output is the same everywhere. */
+  readonly locale?: string;
+}
 
 const UNITS = new WeakMap<Quantity, ResolvedUnit>();
 
@@ -53,6 +69,45 @@ export class Quantity<D extends Dimension = Dimension> {
   as(unit: UnitKey<D>): Quantity<D> {
     const to = target(this, unit);
     return create(convertValue(this.value, unitOf(this), to), to) as Quantity<D>;
+  }
+
+  /** Re-express in the most readable unit: the largest one where the value is at least 1. */
+  toBest(options: BestOptions<D> = {}): Quantity<D> {
+    const from = unitOf(this);
+    if (this.value === 0) return this;
+
+    let candidates: ResolvedUnit[];
+    if (options.units) {
+      candidates = options.units.map((unit) => target(this, unit));
+    } else {
+      const system = options.system ?? (from.system === 'other' ? 'metric' : from.system);
+      candidates = unitsIn(from.dimension).filter((unit) => unit.best && unit.system === system);
+    }
+    if (candidates.length === 0) return this;
+
+    const sorted = [...candidates].sort((a, b) => a.factor - b.factor);
+    const chosen =
+      [...sorted].reverse().find((unit) => Math.abs(convertValue(this.value, from, unit)) >= 1) ?? sorted[0];
+    return chosen === undefined || chosen === from
+      ? this
+      : (create(convertValue(this.value, from, chosen), chosen) as Quantity<D>);
+  }
+
+  /** `1.5 km`, or `1.5 kilometers` with `style: 'long'`. */
+  format(options: FormatOptions = {}): string {
+    const { digits = 2, style = 'short', locale = 'en-US' } = options;
+    if (!Number.isInteger(digits) || digits < 0 || digits > 20) {
+      throw new MetricError('INVALID_VALUE', `Expected digits to be an integer from 0 to 20, got ${String(digits)}.`);
+    }
+    const unit = unitOf(this);
+    const number = new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(this.value);
+    if (style === 'short') return `${number} ${unit.symbol}`;
+    const one = Math.abs(Number(this.value.toFixed(digits))) === 1;
+    return `${number} ${one ? unit.name : unit.plural}`;
+  }
+
+  toString(): string {
+    return this.format();
   }
 }
 
