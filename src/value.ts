@@ -1,6 +1,6 @@
 import { MetricError, show } from './errors.js';
 
-const NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
+const NUMBER = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/;
 
 /** Plain decimal numbers only: no hex, separators, booleans or empty strings. */
 export const NUMBER_SOURCE = NUMBER.source.slice(1, -1);
