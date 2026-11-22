@@ -55,7 +55,7 @@
     distance: {
       'ly': {
         name: 'light-year',
-        base: 9.460731e+15
+        base: 9460730472580800
       },
       'km': {
         name: 'kilometer',
@@ -128,15 +128,15 @@
       },
       'sqmi': {
         name: 'square mile',
-        base: 2590000
+        base: 2589988.110336
       },
       'sqyd': {
         name: 'square yard',
-        base: 0.83613119866071
+        base: 0.83612736
       },
       'sqft': {
         name: 'square foot',
-        base: 0.092903
+        base: 0.09290304
       },
       'sqin': {
         name: 'square inch',
@@ -148,7 +148,7 @@
       },
       'ac': {
         name: 'acre',
-        base: 4046.86
+        base: 4046.8564224
       }
     },
 
@@ -214,7 +214,7 @@
     mass: {
       'lt': {
         name: 'long ton',
-        base: 1016050
+        base: 1016046.9088
       },
       't': {
         name: 'tonne',
@@ -266,14 +266,14 @@
       },
       'oz': {
         name: 'ounce',
-        base: 28.349523
+        base: 28.349523125
       }
     },
 
     speed: {
       'mph': {
         name: 'miles per hour',
-        base: 1.60934
+        base: 1.609344
       },
       'kph': {
         name: 'kilometers per hour',

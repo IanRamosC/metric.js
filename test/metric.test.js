@@ -31,7 +31,17 @@ for (const file of ['metric.js', 'metric.min.js']) {
     it('converts area', () => {
       close(metric.hectares(1).toSquareMeters(), 10000);
       close(metric.squareKilometers(1).toHectares(), 100);
-      close(metric.squareFoots(1).toSquareInches(), 144, 6);
+      close(metric.squareFoots(1).toSquareInches(), 144);
+      close(metric.squareYards(1).toSquareFoots(), 9);
+      close(metric.squareMiles(1).toAcres(), 640);
+      close(metric.acres(1).toSquareFoots(), 43560);
+    });
+
+    it('uses exact unit definitions', () => {
+      close(metric.lightyears(1).toMeters(), 9460730472580800);
+      close(metric.longtons(1).toPounds(), 2240);
+      close(metric.pounds(1).toOunces(), 16);
+      close(metric.milesPerHour(60).toKilometersPerHour(), 96.56064);
     });
 
     it('converts time', () => {
