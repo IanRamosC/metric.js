@@ -1,12 +1,13 @@
 import { MetricError, show } from './errors.js';
-import { create, type Quantity } from './quantity.js';
+import { create } from './quantity.js';
 import { findUnit } from './registry.js';
+import type { FluentQuantity } from './types.js';
 import { NUMBER_SOURCE, toNumber } from './value.js';
 
 const QUANTITY = new RegExp(`^\\s*(${NUMBER_SOURCE})\\s*(.*?)\\s*$`);
 
 /** Read a quantity from text such as `5 km`, `-3.5e2 °C` or `2.5 kilometers`. */
-export const parse = (input: string): Quantity => {
+export const parse = (input: string): FluentQuantity => {
   if (typeof input !== 'string') {
     throw new MetricError('INVALID_VALUE', `Expected a string such as "5 km", got ${show(input)}.`);
   }
@@ -18,5 +19,5 @@ export const parse = (input: string): Quantity => {
   if (number === undefined || !unit) {
     throw new MetricError('PARSE_ERROR', `Cannot parse ${show(input)}: expected a number followed by a unit, such as "5 km".`);
   }
-  return create(toNumber(number), findUnit(unit));
+  return create(toNumber(number), findUnit(unit)) as FluentQuantity;
 };

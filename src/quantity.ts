@@ -1,6 +1,7 @@
 import { MetricError } from './errors.js';
 import { findUnit, unitsIn, type ResolvedUnit } from './registry.js';
 import { TABLES, type Dimension, type DimensionOf, type System, type UnitKey } from './units/index.js';
+import type { FluentQuantity } from './types.js';
 import { toNumber } from './value.js';
 
 const significant = (x: number): number => Number(x.toPrecision(15));
@@ -66,15 +67,16 @@ export class Quantity<D extends Dimension = Dimension> {
   }
 
   /** The same quantity expressed in another unit. */
-  as(unit: UnitKey<D>): Quantity<D> {
+  as(unit: UnitKey<D>): FluentQuantity<D> {
     const to = target(this, unit);
-    return create(convertValue(this.value, unitOf(this), to), to) as Quantity<D>;
+    return create(convertValue(this.value, unitOf(this), to), to) as FluentQuantity<D>;
   }
 
   /** Re-express in the most readable unit: the largest one where the value is at least 1. */
-  toBest(options: BestOptions<D> = {}): Quantity<D> {
+  toBest(options: BestOptions<D> = {}): FluentQuantity<D> {
     const from = unitOf(this);
-    if (this.value === 0) return this;
+    const self = this as unknown as FluentQuantity<D>;
+    if (this.value === 0) return self;
 
     let candidates: ResolvedUnit[];
     if (options.units) {
@@ -83,14 +85,14 @@ export class Quantity<D extends Dimension = Dimension> {
       const system = options.system ?? (from.system === 'other' ? 'metric' : from.system);
       candidates = unitsIn(from.dimension).filter((unit) => unit.best && unit.system === system);
     }
-    if (candidates.length === 0) return this;
+    if (candidates.length === 0) return self;
 
     const sorted = [...candidates].sort((a, b) => a.factor - b.factor);
     const chosen =
       [...sorted].reverse().find((unit) => Math.abs(convertValue(this.value, from, unit)) >= 1) ?? sorted[0];
     return chosen === undefined || chosen === from
-      ? this
-      : (create(convertValue(this.value, from, chosen), chosen) as Quantity<D>);
+      ? self
+      : (create(convertValue(this.value, from, chosen), chosen) as FluentQuantity<D>);
   }
 
   /** `1.5 km`, or `1.5 kilometers` with `style: 'long'`. */
@@ -136,5 +138,5 @@ export const create = (value: number, unit: ResolvedUnit): Quantity => {
 };
 
 /** Start a conversion: `convert(5, 'km').to('mi')`. */
-export const convert = <const U extends UnitKey>(value: number | string, unit: U): Quantity<DimensionOf<U>> =>
-  create(toNumber(value), findUnit(unit)) as Quantity<DimensionOf<U>>;
+export const convert = <const U extends UnitKey>(value: number | string, unit: U): FluentQuantity<DimensionOf<U>> =>
+  create(toNumber(value), findUnit(unit)) as FluentQuantity<DimensionOf<U>>;

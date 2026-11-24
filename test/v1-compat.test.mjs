@@ -1,12 +1,11 @@
 // The 1.x test suite, run against 2.x through CommonJS and ESM.
-// Skipped until the fluent API and the 1.x aliases exist.
+// Only the error assertions changed: 2.x throws MetricError with a code.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import esm from '../dist/index.mjs';
 
 const require = createRequire(import.meta.url);
-const SKIP = true;
 
 const close = (actual, expected, digits = 9) => {
   const tolerance = Math.abs(expected) * Math.pow(10, -digits) || Math.pow(10, -digits);
@@ -17,7 +16,7 @@ const close = (actual, expected, digits = 9) => {
 };
 
 for (const [label, metric] of [['require', require('../dist/index.cjs')], ['import', esm]]) {
-  describe(`1.x API via ${label}`, { skip: SKIP }, () => {
+  describe(`1.x API via ${label}`, () => {
     it('exposes the package version', () => {
       assert.equal(metric.version, require('../package.json').version);
     });
@@ -75,9 +74,9 @@ for (const [label, metric] of [['require', require('../dist/index.cjs')], ['impo
     });
 
     it('throws on invalid input', () => {
-      assert.throws(() => metric.meters(null), /null/);
-      assert.throws(() => metric.meters(undefined), /only numbers/);
-      assert.throws(() => metric.meters('abc'), /only numbers/);
+      assert.throws(() => metric.meters(null), { code: 'INVALID_VALUE' });
+      assert.throws(() => metric.meters(undefined), { code: 'INVALID_VALUE' });
+      assert.throws(() => metric.meters('abc'), { code: 'INVALID_VALUE' });
     });
   });
 }
