@@ -12,7 +12,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.cjs'],
+    // Type tests declare values only to inspect their types
+    files: ['test/types/**'],
+    rules: { '@typescript-eslint/no-unused-vars': 'off' },
+  },
+  {
+    files: ['**/*.cjs', '**/*.cts'],
     languageOptions: { sourceType: 'commonjs' },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },

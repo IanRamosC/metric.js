@@ -27,3 +27,10 @@ test('the browser build defines window.metric', () => {
 test('has no runtime dependencies', () => {
   assert.equal(pkg.dependencies, undefined);
 });
+
+test('deprecated 1.x names are marked @deprecated in the declarations', () => {
+  const types = readFileSync(new URL('../dist/index.d.mts', import.meta.url), 'utf8');
+  for (const name of ['feets', 'lightyears', 'knot', 'toMillimimeters', 'toMetersPerSeconds']) {
+    assert.match(types, new RegExp(`@deprecated[^\\n]*\\n\\s*${name}\\(`), name);
+  }
+});
