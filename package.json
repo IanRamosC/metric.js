@@ -1,8 +1,14 @@
 {
   "name": "metricjs",
   "version": "1.0.1",
-  "description": "A unit of measurement converter for javascript",
+  "description": "Lightweight, dependency-free unit of measurement conversion for JavaScript",
   "main": "./metric.min.js",
+  "unpkg": "./metric.min.js",
+  "jsdelivr": "./metric.min.js",
+  "files": [
+    "metric.js",
+    "metric.min.js"
+  ],
   "scripts": {
     "clean": "rm -f ./metric.min.js",
     "jshint:build": "jshint --reporter=node_modules/jshint-stylish ./metric.js",
@@ -14,22 +20,38 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ianramosc/metric.js.git"
+    "url": "git+https://github.com/IanRamosC/metric.js.git"
   },
   "keywords": [
+    "unit",
+    "units",
+    "conversion",
     "converter",
-    "unit of measurement"
+    "unit-conversion",
+    "unit of measurement",
+    "measurement",
+    "metric",
+    "imperial",
+    "distance",
+    "length",
+    "area",
+    "mass",
+    "weight",
+    "time",
+    "temperature",
+    "speed",
+    "angle"
   ],
   "author": {
     "name": "Ian Ramos",
-    "email": "ianramosc@gmail.com",
-    "url": "https://ianramosc.github.io/"
+    "email": "contact@ianr.dev",
+    "url": "https://ianr.dev"
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/ianramosc/metric.js/issues"
+    "url": "https://github.com/IanRamosC/metric.js/issues"
   },
-  "homepage": "https://github.com/ianramosc/metric.js#readme",
+  "homepage": "https://ianramosc.github.io/metric.js",
   "devDependencies": {
     "jshint": "^2.13.6",
     "jshint-stylish": "^2.2.1",
