@@ -24,6 +24,7 @@ jobs:
       - run: npm run test:types
       - run: npm run check:package
       - run: npm run size
+      - run: npm run docs:check
       - uses: actions/upload-artifact@v7
         with:
           name: dist

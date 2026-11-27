@@ -1,42 +1,402 @@
-Metric.js
-=====
+<h1 align="center">
+  <picture>
+    <source srcset="./site/images/logo-dark.svg" media="(prefers-color-scheme: dark)">
+    <img alt="Metric.js" src="./site/images/logo.svg" width="160">
+  </picture>
+  <br>Metric.js
+</h1>
 
-Lightweight easy-to-use library for unit of measurement conversion.
+<p align="center">Typed, dependency-free unit of measurement conversion for JavaScript.</p>
 
 <p align="center">
-  <img alt="Metric.js" src="http://ianramosc.github.io/metric.js/images/logo.svg" width="300px" />
+  <a href="https://github.com/IanRamosC/metric.js/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/IanRamosC/metric.js/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://www.npmjs.com/package/metricjs"><img alt="npm" src="https://img.shields.io/npm/v/metricjs"></a>
 </p>
 
-[![Build Status](https://travis-ci.org/IanRamosC/metric.js.svg?branch=master)](https://travis-ci.org/IanRamosC/metric.js)
+```js
+import { convert, parse } from 'metricjs'
 
-### What is ~~love~~ Metric?
+convert(5, 'km').to('mi')              // 3.10685596118667
+convert(1500, 'm').toBest().format()   // "1.5 km"
+parse('2.5 cups').to('mL')             // 591.47059125
+convert(72, '°F').as('°C').format({ digits: 1 }) // "22.2 °C"
+```
 
-Metric.js is a lightweight library that provides an easy way to convert units of measurement.
+- **131 units in 13 dimensions**: length, area, volume, mass, time, temperature, speed, angle, pressure, energy, power, frequency and data
+- **Exact definitions** (international yard and pound, IAU light-year, IEC binary prefixes), with float noise rounded away
+- **Type-checked units**: `convert(1, 'km').to('kg')` is a compile error in TypeScript
+- **No dependencies**, under 6 kB gzipped; ESM, CommonJS and a browser build
 
-### Installation
+## Install
 
 ```sh
-$ npm install --save metricjs
+npm install metricjs
 ```
 
-or
+Node 22.12 or later, or any modern browser:
 
 ```html
-<script src="./js/metric.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/metricjs/dist/metric.min.js"></script>
+<script>
+  metric.convert(5, 'km').to('mi')
+</script>
 ```
 
-### Usage
+Upgrading from 1.x? See [MIGRATION.md](./MIGRATION.md). Your 1.x code keeps working.
+
+## Usage
+
+### Convert
 
 ```js
-// If you're using node
-const metric = require("metricjs")
+import { convert } from 'metricjs'
 
-let birthday = new Date("1995-03-01T00:00:00Z").getTime()
-
-let age = metric.milliseconds(Date.now() - birthday).toYears() // 21.38...
+convert(5, 'km').to('mi')                 // 3.10685596118667: a number
+convert(5, 'km').as('mi')                 // a Quantity: { value: 3.10685596118667, unit: 'mi', dimension: 'length' }
+convert('2.5', 'kilometers').to('meters') // 2500
 ```
-[You can find the full documentation here](https://ianramosc.github.io/metric.js)
 
-### License
+A unit can be written as its symbol (`km`, `°C`, `ft²`), an alias (`sqft`, `C`, `kph`) or its name or plural (`kilometer`, `square feet`). Symbols and aliases are case-sensitive, because `MB` (megabyte), `Mb` (megabit) and `mbar` (millibar) are different units. Names and plurals are not case-sensitive.
 
-[MIT](https://github.com/ianramosc/metric.js/blob/master/LICENSE) © Ian Ramos
+Quantities are immutable. Each one keeps its own value, so you can store them and convert them later.
+
+### Fluent API
+
+Every unit also has a helper, and every quantity has a `to…()` method for each unit of its dimension:
+
+```js
+import metric from 'metricjs'
+
+metric.kilometers(5).toMiles()       // 3.10685596118667
+metric.celsius(100).toFahrenheit()   // 212
+metric.gibibytes(1).toMebibytes()    // 1024
+convert(1, 'mi').toFeet()            // 5280: works on any quantity
+```
+
+### Readable units
+
+```js
+convert(1500, 'm').toBest()                       // 1.5 km
+convert(30, 'in').toBest()                        // 2.5 ft (stays imperial)
+convert(1536, 'KiB').toBest()                     // 1.5 MiB
+convert(1500, 'm').toBest({ system: 'imperial' }) // 4921.25984251968 ft
+convert(3, 'h').toBest({ units: ['min'] })        // 180 min
+```
+
+`toBest()` picks the largest unit where the value is at least 1, from the source unit's system: `metric`, `imperial`, `us`, `iec` (KiB, MiB…) or `bit`. Units without a system, like nautical miles, use metric.
+
+### Format
+
+```js
+convert(1.23456, 'km').format()                  // "1.23 km"
+convert(2.5, 'ft').format({ style: 'long' })     // "2.5 feet"
+convert(1234.5, 'm').format({ locale: 'de-DE' }) // "1.234,5 m"
+String(convert(100, 'C'))                        // "100 °C"
+```
+
+Options: `digits` (maximum fraction digits, default 2), `style` (`'short'` or `'long'`) and `locale` (default `en-US`, so output is the same on every machine).
+
+### Parse
+
+```js
+import { parse } from 'metricjs'
+
+parse('5 km').to('mi')         // 3.10685596118667
+parse('-3.5e2 °C').value       // -350
+parse('2.5 Kilometers').unit   // "km"
+```
+
+Commas are rejected rather than guessed, since `1,000` could mean a thousand or one.
+
+### Look up units
+
+```js
+import { units, dimensions, describe, isUnit } from 'metricjs'
+
+dimensions()       // ['length', 'area', 'volume', ...]
+units('power')     // [{ symbol: 'W', name: 'watt', ... }, ...]
+describe('sqft')   // { symbol: 'ft²', name: 'square foot', plural: 'square feet', dimension: 'area', ... }
+isUnit(userInput)  // type guard for strings from users or config
+```
+
+### Errors
+
+Every error is a `MetricError` with a `code`:
+
+| Code | When |
+|---|---|
+| `INVALID_VALUE` | The value isn't a finite number or a plain decimal string (`true`, `''`, `'0x10'`, `NaN`) |
+| `UNKNOWN_UNIT` | The unit doesn't exist. The message suggests a close match: `Did you mean "km"?` |
+| `UNKNOWN_DIMENSION` | `units()` was given an unknown dimension |
+| `INCOMPATIBLE_UNITS` | The units measure different things, e.g. `km` and `kg` |
+| `OUT_OF_RANGE` | The result is too large to represent |
+| `PARSE_ERROR` | `parse()` couldn't find a number followed by a unit |
+
+### Precision
+
+Results are rounded to 15 significant digits, the most a JavaScript number can represent reliably. That removes floating-point noise: `1.1 m` is `110 cm`, not `110.00000000000001`. Temperature conversions also round to 10 decimal places, so `0 °C` is exactly `32 °F`. Converting to the same unit returns the value unchanged.
+
+A year (`yr`) is 365 days. There is no month unit, because months vary in length.
+
+### TypeScript
+
+Types ship with the package. Units are checked per dimension:
+
+```ts
+convert(1, 'km').to('mi')        // ok
+convert(1, 'km').to('kg')        // error: 'kg' is not a length unit
+metric.kilometers(1).toGrams()   // error
+const unit: string = getUnitFromUser()
+if (isUnit(unit)) convert(1, unit) // narrowed
+```
+
+## Units
+
+<!-- units:start -->
+
+131 units in 13 dimensions. Generated from the unit tables by `npm run docs`.
+
+<details><summary><b>Length</b> (16)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `nm` | nanometer |  | `nanometers()` |
+| `µm` | micrometer | `um` `μm` | `micrometers()` |
+| `mm` | millimeter |  | `millimeters()` |
+| `cm` | centimeter |  | `centimeters()` |
+| `dm` | decimeter |  | `decimeters()` |
+| `m` | meter | `metre` | `meters()` |
+| `dam` | decameter |  | `decameters()` |
+| `hm` | hectometer |  | `hectometers()` |
+| `km` | kilometer |  | `kilometers()` |
+| `in` | inch |  | `inches()` |
+| `ft` | foot |  | `feet()` |
+| `yd` | yard |  | `yards()` |
+| `mi` | mile |  | `miles()` |
+| `nmi` | nautical mile |  | `nauticalMiles()` |
+| `au` | astronomical unit |  | `astronomicalUnits()` |
+| `ly` | light-year |  | `lightYears()` |
+
+</details>
+
+<details><summary><b>Area</b> (10)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `mm²` | square millimeter | `mm2` | `squareMillimeters()` |
+| `cm²` | square centimeter | `cm2` | `squareCentimeters()` |
+| `m²` | square meter | `m2` `sqm` | `squareMeters()` |
+| `ha` | hectare |  | `hectares()` |
+| `km²` | square kilometer | `km2` `sqkm` | `squareKilometers()` |
+| `in²` | square inch | `in2` `sqin` | `squareInches()` |
+| `ft²` | square foot | `ft2` `sqft` | `squareFeet()` |
+| `yd²` | square yard | `yd2` `sqyd` | `squareYards()` |
+| `ac` | acre |  | `acres()` |
+| `mi²` | square mile | `mi2` `sqmi` | `squareMiles()` |
+
+</details>
+
+<details><summary><b>Volume</b> (17)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `mL` | milliliter | `ml` `cm³` `cm3` `cc` | `milliliters()` |
+| `cL` | centiliter | `cl` | `centiliters()` |
+| `dL` | deciliter | `dl` | `deciliters()` |
+| `L` | liter | `l` `litre` | `liters()` |
+| `m³` | cubic meter | `m3` | `cubicMeters()` |
+| `tsp` | teaspoon |  | `teaspoons()` |
+| `tbsp` | tablespoon |  | `tablespoons()` |
+| `fl-oz` | fluid ounce | `floz` | `fluidOunces()` |
+| `cup` | cup |  | `cups()` |
+| `pt` | pint |  | `pints()` |
+| `qt` | quart |  | `quarts()` |
+| `gal` | gallon |  | `gallons()` |
+| `imp-fl-oz` | imperial fluid ounce |  | `imperialFluidOunces()` |
+| `imp-pt` | imperial pint |  | `imperialPints()` |
+| `imp-gal` | imperial gallon |  | `imperialGallons()` |
+| `in³` | cubic inch | `in3` | `cubicInches()` |
+| `ft³` | cubic foot | `ft3` | `cubicFeet()` |
+
+</details>
+
+<details><summary><b>Mass</b> (15)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `ng` | nanogram |  | `nanograms()` |
+| `µg` | microgram | `ug` `μg` `mcg` | `micrograms()` |
+| `mg` | milligram |  | `milligrams()` |
+| `cg` | centigram |  | `centigrams()` |
+| `dg` | decigram |  | `decigrams()` |
+| `g` | gram |  | `grams()` |
+| `dag` | decagram |  | `decagrams()` |
+| `hg` | hectogram |  | `hectograms()` |
+| `kg` | kilogram |  | `kilograms()` |
+| `t` | tonne | `metric ton` | `tonnes()` |
+| `oz` | ounce |  | `ounces()` |
+| `lb` | pound | `lbs` | `pounds()` |
+| `st` | stone |  | `stones()` |
+| `long-ton` | long ton |  | `longTons()` |
+| `short-ton` | short ton |  | `shortTons()` |
+
+</details>
+
+<details><summary><b>Time</b> (11)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `ns` | nanosecond |  | `nanoseconds()` |
+| `µs` | microsecond | `us` `μs` | `microseconds()` |
+| `ms` | millisecond |  | `milliseconds()` |
+| `cs` | centisecond |  | `centiseconds()` |
+| `ds` | decisecond |  | `deciseconds()` |
+| `s` | second | `sec` | `seconds()` |
+| `min` | minute |  | `minutes()` |
+| `h` | hour | `hr` | `hours()` |
+| `d` | day |  | `days()` |
+| `wk` | week | `w` | `weeks()` |
+| `yr` | year (365 days) | `y` | `years()` |
+
+</details>
+
+<details><summary><b>Temperature</b> (4)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `K` | kelvin |  | `kelvin()` |
+| `°C` | degree Celsius | `C` `degC` `℃` `celsius` `Celsius` | `celsius()` |
+| `°F` | degree Fahrenheit | `F` `degF` `℉` `fahrenheit` `Fahrenheit` | `fahrenheit()` |
+| `°R` | degree Rankine | `R` `degR` `rankine` `Rankine` | `rankine()` |
+
+</details>
+
+<details><summary><b>Speed</b> (5)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `m/s` | meter per second | `mps` | `metersPerSecond()` |
+| `km/h` | kilometer per hour | `kph` `kmh` | `kilometersPerHour()` |
+| `mph` | mile per hour |  | `milesPerHour()` |
+| `ft/s` | foot per second | `fps` | `feetPerSecond()` |
+| `kn` | knot | `kt` | `knots()` |
+
+</details>
+
+<details><summary><b>Angle</b> (6)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `rad` | radian |  | `radians()` |
+| `deg` | degree | `°` | `degrees()` |
+| `grad` | gradian | `gon` | `gradians()` |
+| `turn` | turn | `rev` | `turns()` |
+| `arcmin` | arcminute | `′` | `arcminutes()` |
+| `arcsec` | arcsecond | `″` | `arcseconds()` |
+
+</details>
+
+<details><summary><b>Pressure</b> (11)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `Pa` | pascal |  | `pascals()` |
+| `hPa` | hectopascal |  | `hectopascals()` |
+| `kPa` | kilopascal |  | `kilopascals()` |
+| `MPa` | megapascal |  | `megapascals()` |
+| `bar` | bar |  | `bars()` |
+| `mbar` | millibar |  | `millibars()` |
+| `atm` | atmosphere |  | `atmospheres()` |
+| `psi` | pound per square inch |  | `poundsPerSquareInch()` |
+| `mmHg` | millimeter of mercury |  | `millimetersOfMercury()` |
+| `inHg` | inch of mercury |  | `inchesOfMercury()` |
+| `Torr` | torr | `torr` | `torr()` |
+
+</details>
+
+<details><summary><b>Energy</b> (11)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `J` | joule |  | `joules()` |
+| `kJ` | kilojoule |  | `kilojoules()` |
+| `MJ` | megajoule |  | `megajoules()` |
+| `GJ` | gigajoule |  | `gigajoules()` |
+| `Wh` | watt-hour |  | `wattHours()` |
+| `kWh` | kilowatt-hour |  | `kilowattHours()` |
+| `cal` | calorie |  | `calories()` |
+| `kcal` | kilocalorie | `Cal` | `kilocalories()` |
+| `eV` | electronvolt |  | `electronvolts()` |
+| `BTU` | British thermal unit | `Btu` | `britishThermalUnits()` |
+| `ft-lb` | foot-pound | `ft-lbf` `ft·lbf` | `footPounds()` |
+
+</details>
+
+<details><summary><b>Power</b> (6)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `W` | watt |  | `watts()` |
+| `kW` | kilowatt |  | `kilowatts()` |
+| `MW` | megawatt |  | `megawatts()` |
+| `GW` | gigawatt |  | `gigawatts()` |
+| `hp` | horsepower |  | `horsepower()` |
+| `PS` | metric horsepower |  | `metricHorsepower()` |
+
+</details>
+
+<details><summary><b>Frequency</b> (5)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `Hz` | hertz |  | `hertz()` |
+| `kHz` | kilohertz |  | `kilohertz()` |
+| `MHz` | megahertz |  | `megahertz()` |
+| `GHz` | gigahertz |  | `gigahertz()` |
+| `rpm` | revolution per minute |  | `revolutionsPerMinute()` |
+
+</details>
+
+<details><summary><b>Data</b> (14)</summary>
+
+| Symbol | Name | Also accepts | Fluent |
+|---|---|---|---|
+| `b` | bit |  | `bits()` |
+| `kb` | kilobit |  | `kilobits()` |
+| `Mb` | megabit |  | `megabits()` |
+| `Gb` | gigabit |  | `gigabits()` |
+| `B` | byte |  | `bytes()` |
+| `kB` | kilobyte |  | `kilobytes()` |
+| `MB` | megabyte |  | `megabytes()` |
+| `GB` | gigabyte |  | `gigabytes()` |
+| `TB` | terabyte |  | `terabytes()` |
+| `PB` | petabyte |  | `petabytes()` |
+| `KiB` | kibibyte |  | `kibibytes()` |
+| `MiB` | mebibyte |  | `mebibytes()` |
+| `GiB` | gibibyte |  | `gibibytes()` |
+| `TiB` | tebibyte |  | `tebibytes()` |
+
+</details>
+
+<!-- units:end -->
+
+## Roadmap
+
+Not in 2.0, but possible later: arithmetic between quantities, compound units (km/h from km ÷ h), user-defined units, currency and localized unit names. Open an issue if you need one.
+
+## Development
+
+```sh
+npm install
+npm run build        # dist/
+npm test             # runtime tests against dist/
+npm run test:types   # type-level tests
+npm run lint
+npm run docs         # regenerate the unit reference in this README and site/
+```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) to add a unit.
+
+## License
+
+[MIT](./LICENSE) © Ian Ramos

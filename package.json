@@ -35,7 +35,9 @@
     "test:types": "tsc -p test/types",
     "check:package": "publint && attw --pack . --profile node16",
     "size": "node scripts/size.mjs",
-    "version": "node scripts/sync-version.mjs && git add src/version.ts"
+    "version": "node scripts/sync-version.mjs && git add src/version.ts",
+    "docs": "node scripts/build-docs.mjs",
+    "docs:check": "node scripts/build-docs.mjs --check"
   },
   "repository": {
     "type": "git",

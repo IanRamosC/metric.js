@@ -1,26 +1,28 @@
 # Contributing
 
-1.  Fork the project and clone your fork.
+1.  Fork the project and clone your fork, then create a branch:
 
-2.  Create a local feature branch:
+        git checkout -b <branch>
 
-        $ git checkout -b <branch>
+2.  To add a unit, add one line to its table in `src/units/<dimension>.ts`:
 
-3.  Add your Unit with name and base value to `var UNITS` inside an object with
-    the same name as your type of unit of measurement.
+    - `symbol`: the canonical, case-sensitive symbol (`km`, `°C`, `ft²`)
+    - `name` and `plural`: lowercase except proper names (`degree Celsius`)
+    - `helper`: the fluent helper name, camelCase of the plural (`squareFeet`)
+    - `factor`: how many base units one unit is worth, from an exact
+      definition where one exists (cite it in your pull request)
+    - `system`: `metric`, `imperial`, `us`, `iec`, `bit` or `other`
+    - `best: true` if `toBest()` should pick it
+    - `aliases`: other spellings people type (`sqft`, `kph`)
 
-4.  The `converter` object stores all methods used to convert an unit into another,
-    `basicConverterCreator(unitSymbol)` is a simples cross-multiplication, feel
-    free to add a new function if you need something more sophisticated.
+    Symbols, aliases, names and helpers must be unique across all
+    dimensions; the tests check this.
 
-5.  Finally you need to put the name of the unit inside the object `helper`,
-    using another curried function called `helperCreator(unitSymbol, conversionType)`,
-    with parameters used in `converter` and `UNITS`
+3.  Add a test with a known exact value to `test/convert.test.mjs`.
 
-6.  Run `npm run build`
+4.  Run the checks and regenerate the docs:
 
-7.  Push to your fork:
+        npm run build && npm test && npm run test:types && npm run lint
+        npm run docs
 
-        $ git push origin <branch>
-
-8.  Open a pull request.
+5.  Push to your fork and open a pull request.
