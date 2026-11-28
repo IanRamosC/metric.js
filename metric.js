@@ -1,14 +1,14 @@
 /**
  * @license
- * metricjs 1.0.1 <https://ianramosc.github.io/metric.js>
- * Copyright 2016 Ian Ramos <https://github.com/ianramosc>
+ * metricjs 1.0.2 <https://ianramosc.github.io/metric.js>
+ * Copyright 2016-2026 Ian Ramos <https://github.com/ianramosc>
  * Available under MIT license <https://github.com/ianramosc/metric.js>
  */
 ;(function(window) {
 
   'use strict';
 
-  var VERSION = '1.0.1';
+  var VERSION = '1.0.2';
 
   /**
    * @private

@@ -1,6 +1,6 @@
 {
   "name": "metricjs",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Lightweight, dependency-free unit of measurement conversion for JavaScript",
   "main": "./metric.min.js",
   "unpkg": "./metric.min.js",
