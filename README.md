@@ -4,39 +4,53 @@ Metric.js
 Lightweight easy-to-use library for unit of measurement conversion.
 
 <p align="center">
-  <img alt="Metric.js" src="http://ianramosc.github.io/metric.js/images/logo.svg" width="300px" />
+  <img alt="Metric.js" src="./metric.svg" width="300px" />
 </p>
 
-[![Build Status](https://travis-ci.org/IanRamosC/metric.js.svg?branch=master)](https://travis-ci.org/IanRamosC/metric.js)
+[![CI](https://github.com/IanRamosC/metric.js/actions/workflows/ci.yml/badge.svg)](https://github.com/IanRamosC/metric.js/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/metricjs)](https://www.npmjs.com/package/metricjs)
 
 ### What is ~~love~~ Metric?
 
-Metric.js is a lightweight library that provides an easy way to convert units of measurement.
+Metric.js is a lightweight, dependency-free library that provides an easy way to convert units of measurement: distance, area, time, temperature, mass, speed and angle.
 
 ### Installation
 
 ```sh
-$ npm install --save metricjs
+npm install metricjs
 ```
 
-or
+or load it in the browser, where it is available as `window.metric`:
 
 ```html
-<script src="./js/metric.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/metricjs/metric.min.js"></script>
 ```
 
 ### Usage
 
+The first call says which unit you are converting from, the second (starting with `to`) which unit you want:
+
 ```js
-// If you're using node
 const metric = require("metricjs")
 
-let birthday = new Date("1995-03-01T00:00:00Z").getTime()
+metric.kilometers(42.195).toMiles()  // 26.218...
+metric.celsius(100).toFahrenheit()   // 212
+metric.pounds(1).toGrams()           // 453.59237
 
-let age = metric.milliseconds(Date.now() - birthday).toYears() // 21.38...
+const birthday = new Date("1995-03-01T00:00:00Z").getTime()
+const age = metric.milliseconds(Date.now() - birthday).toYears()
 ```
-[You can find the full documentation here](https://ianramosc.github.io/metric.js)
+
+[You can find the full list of units in the documentation](https://ianramosc.github.io/metric.js)
+
+### Development
+
+```sh
+npm install
+npm run build   # lint and minify into metric.min.js
+npm test
+```
 
 ### License
 
-[MIT](https://github.com/ianramosc/metric.js/blob/master/LICENSE) © Ian Ramos
+[MIT](./LICENSE) © Ian Ramos
