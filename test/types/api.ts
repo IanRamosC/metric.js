@@ -1,7 +1,7 @@
 // Type-level tests: compiled with `npm run test:types`, never executed.
 // Imports resolve to the built declarations through the package's own "exports".
 // Every @ts-expect-error must be needed, or tsc fails.
-import metric, { convert, describe, isUnit, parse, units, version, type Dimension, type FluentQuantity } from 'metricjs';
+import metric, { convert, describe, isUnit, parse, units, version, type Dimension, type FluentQuantity, type UnitKey } from 'metricjs';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const assertType = <T extends true>(): T => true as T;
@@ -62,3 +62,24 @@ void miles;
 void feet;
 void value;
 void version;
+
+// Quantities of an unknown dimension (from parse() or isUnit()) still convert;
+// the dimension is checked at runtime.
+const cups: number = parse('2.5 cups').to('mL');
+parse('5 km').as('mi').format();
+declare const from: string;
+declare const into: string;
+if (isUnit(from) && isUnit(into)) convert(1, from).to(into);
+const anyQuantity: FluentQuantity = convert(1, 'km');
+anyQuantity.toBest().format();
+// @ts-expect-error: still has to be a known unit
+parse('5 km').to('kms');
+// @ts-expect-error: to-methods need a known dimension
+parse('5 km').toMiles();
+
+// a parameter typed as one dimension's units
+const toMeters = (value: number, unit: UnitKey<'length'>): number => convert(value, unit).to('m');
+toMeters(1, 'mi');
+// @ts-expect-error: not a length unit
+toMeters(1, 'kg');
+void cups;

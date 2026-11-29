@@ -40,10 +40,10 @@ export interface FormatOptions {
   readonly locale?: string;
 }
 
-const UNITS = new WeakMap<Quantity, ResolvedUnit>();
+const UNITS = new WeakMap<object, ResolvedUnit>();
 
 /** Internal: the resolved unit behind a quantity. */
-export const unitOf = (quantity: Quantity): ResolvedUnit => UNITS.get(quantity) as ResolvedUnit;
+export const unitOf = (quantity: object): ResolvedUnit => UNITS.get(quantity) as ResolvedUnit;
 
 /** An immutable value in a unit. Create one with `convert()` or a fluent helper. */
 export class Quantity<D extends Dimension = Dimension> {
@@ -113,7 +113,7 @@ export class Quantity<D extends Dimension = Dimension> {
   }
 }
 
-const target = (quantity: Quantity, unit: unknown): ResolvedUnit => {
+const target = (quantity: object, unit: unknown): ResolvedUnit => {
   const from = unitOf(quantity);
   const to = findUnit(unit);
   if (to.dimension !== from.dimension) {

@@ -37,10 +37,16 @@ interface LegacyToMethods {
 
 type Legacy<D extends Dimension> = D extends keyof LegacyToMethods ? LegacyToMethods[D] : unknown;
 
-/** A quantity with the fluent to-methods of its dimension. */
-export type FluentQuantity<D extends Dimension = Dimension> = D extends Dimension
-  ? QuantityLike<D> & ToMethods<D> & Legacy<D>
-  : never;
+type IsUnion<T, U = T> = T extends unknown ? ([U] extends [T] ? false : true) : never;
+
+/**
+ * A quantity with the fluent to-methods of its dimension. When the dimension
+ * isn't known at compile time (parse(), isUnit()), only the string API is
+ * typed: `.to()` accepts any unit and the dimension is checked at runtime.
+ */
+export type FluentQuantity<D extends Dimension = Dimension> = true extends IsUnion<D>
+  ? QuantityLike<D>
+  : QuantityLike<D> & ToMethods<D> & Legacy<D>;
 
 /** The public shape of a Quantity (see quantity.ts). */
 export interface QuantityLike<D extends Dimension> {
