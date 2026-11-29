@@ -101,11 +101,22 @@ export class Quantity<D extends Dimension = Dimension> {
     if (!Number.isInteger(digits) || digits < 0 || digits > 20) {
       throw new MetricError('INVALID_VALUE', `Expected digits to be an integer from 0 to 20, got ${String(digits)}.`);
     }
+    if (style !== 'short' && style !== 'long') {
+      throw new MetricError('INVALID_VALUE', `Expected style to be "short" or "long", got ${JSON.stringify(style)}.`);
+    }
+    let formatter: Intl.NumberFormat;
+    try {
+      formatter = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });
+    } catch {
+      throw new MetricError('INVALID_VALUE', `Unsupported locale ${JSON.stringify(locale)}.`);
+    }
+    // Round the way Intl does, so "-0.001" prints as 0 and singular/plural
+    // follows the printed number (1.005 prints as 1.01: plural).
+    const printed = Number(new Intl.NumberFormat('en-US', { maximumFractionDigits: digits, useGrouping: false }).format(this.value));
     const unit = unitOf(this);
-    const number = new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(this.value);
+    const number = formatter.format(printed === 0 ? 0 : this.value);
     if (style === 'short') return `${number} ${unit.symbol}`;
-    const one = Math.abs(Number(this.value.toFixed(digits))) === 1;
-    return `${number} ${one ? unit.name : unit.plural}`;
+    return `${number} ${Math.abs(printed) === 1 ? unit.name : unit.plural}`;
   }
 
   toString(): string {

@@ -68,6 +68,22 @@ describe('format', () => {
     assert.equal(`${convert(1500, 'm').toBest()}`, '1.5 km');
   });
 
+  it('chooses singular or plural from the printed number', () => {
+    assert.equal(convert(1.005, 'm').format({ style: 'long' }), '1.01 meters');
+    assert.equal(convert(0.999, 'm').format({ style: 'long' }), '1 meter');
+    assert.equal(convert(1, 'm').format({ style: 'long', digits: 0 }), '1 meter');
+  });
+
+  it('never prints -0', () => {
+    assert.equal(convert(-0.001, 'm').format(), '0 m');
+    assert.equal(convert(-0.001, 'm').format({ style: 'long' }), '0 meters');
+  });
+
+  it('rejects bad options with MetricError', () => {
+    assert.throws(() => convert(1, 'm').format({ locale: 'not a locale!' }), { code: 'INVALID_VALUE' });
+    assert.throws(() => convert(1, 'm').format({ style: 'LONG' }), { code: 'INVALID_VALUE' });
+  });
+
   it('rejects bad digits', () => {
     assert.throws(() => convert(1, 'm').format({ digits: -1 }), { code: 'INVALID_VALUE' });
     assert.throws(() => convert(1, 'm').format({ digits: 1.5 }), { code: 'INVALID_VALUE' });
