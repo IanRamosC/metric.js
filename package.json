@@ -50,6 +50,18 @@
     "converter",
     "unit-conversion",
     "measurement",
+    "metric",
+    "imperial",
+    "length",
+    "area",
+    "volume",
+    "mass",
+    "temperature",
+    "pressure",
+    "energy",
+    "data",
+    "parse",
+    "format",
     "typescript"
   ],
   "author": {

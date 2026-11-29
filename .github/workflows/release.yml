@@ -1,0 +1,36 @@
+name: Release
+
+# Publishes to npm when a v* tag is pushed, using npm trusted publishing
+# (OIDC, no token secret) with provenance. Requires a trusted publisher for
+# this repository and workflow on npmjs.com. Pre-releases (versions with a
+# "-", e.g. 2.0.0-beta.0) go to the "next" dist-tag.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:types
+      - name: Check the tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - name: Publish
+        run: |
+          if node -p "require('./package.json').version" | grep -q -- -; then
+            npm publish --provenance --access public --tag next
+          else
+            npm publish --provenance --access public
+          fi
