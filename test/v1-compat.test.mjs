@@ -97,6 +97,12 @@ for (const [label, metric] of [['require', require('../dist/index.cjs')], ['impo
       close(meters(2).toCentimeters(), 200);
     });
 
+    it('works when a to-method is detached', () => {
+      const { toCentimeters } = metric.meters(2);
+      close(toCentimeters(), 200);
+      close([metric.feets(3).toYards].map((f) => f())[0], 1);
+    });
+
     it('no longer exposes the last value set (removed in 2.0)', () => {
       metric.grams(3);
       assert.equal(metric.value, undefined);

@@ -14,19 +14,33 @@ const hidden = (target: object, name: string, value: unknown): void => {
   Object.defineProperty(target, name, { value, writable: true, configurable: true, enumerable: false });
 };
 
+/**
+ * To-methods are getters that return a function bound to the quantity, so
+ * they keep working when detached (`const { toMeters } = q`), as in 1.x.
+ */
+const boundMethod = (prototype: object, name: string, method: (quantity: Quantity) => number): void => {
+  Object.defineProperty(prototype, name, {
+    get(this: Quantity) {
+      return () => method(this);
+    },
+    configurable: true,
+    enumerable: false,
+  });
+};
+
 for (const dimension of dimensions()) {
   const prototype = (CLASSES.get(dimension) as { prototype: object }).prototype;
   for (const unit of unitsIn(dimension)) {
     helpers[unit.helper] = (value) => create(toNumber(value), unit);
-    hidden(prototype, `to${capitalize(unit.helper)}`, function (this: Quantity) {
-      return convertValue(this.value, unitOf(this), unit);
-    });
+    boundMethod(prototype, `to${capitalize(unit.helper)}`, (quantity) =>
+      convertValue(quantity.value, unitOf(quantity), unit),
+    );
   }
   for (const [old, replacement] of Object.entries(LEGACY_TO_METHODS)) {
     if (!(replacement in prototype)) continue;
-    hidden(prototype, old, function (this: Record<string, () => number>) {
+    boundMethod(prototype, old, (quantity) => {
       warnOnce(old, replacement);
-      return (this[replacement] as () => number)();
+      return ((quantity as unknown as Record<string, () => number>)[replacement] as () => number)();
     });
   }
 }
