@@ -1,12 +1,13 @@
-import type { BestOptions, FormatOptions } from './quantity.js';
-import type { Dimension, Helper, UnitKey } from './units/index.js';
+import type { Quantity } from './quantity.js';
+import type { Dimension, Helper } from './units/index.js';
 
 /** `toMiles()`, `toKilograms()`… for every unit of a dimension. */
 export type ToMethods<D extends Dimension> = {
   [H in Helper<D> as `to${Capitalize<H>}`]: () => number;
 };
 
-interface LegacyToMethods {
+/** The deprecated 1.x to-methods, per dimension. Removed in 3.0. */
+export interface DeprecatedToMethods {
   length: {
     /** @deprecated Use `toLightYears()`. Removed in 3.0. */
     toLightyears(): number;
@@ -35,7 +36,7 @@ interface LegacyToMethods {
   };
 }
 
-type Legacy<D extends Dimension> = D extends keyof LegacyToMethods ? LegacyToMethods[D] : unknown;
+type Legacy<D extends Dimension> = D extends keyof DeprecatedToMethods ? DeprecatedToMethods[D] : unknown;
 
 type IsUnion<T, U = T> = T extends unknown ? ([U] extends [T] ? false : true) : never;
 
@@ -45,20 +46,8 @@ type IsUnion<T, U = T> = T extends unknown ? ([U] extends [T] ? false : true) : 
  * typed: `.to()` accepts any unit and the dimension is checked at runtime.
  */
 export type FluentQuantity<D extends Dimension = Dimension> = true extends IsUnion<D>
-  ? QuantityLike<D>
-  : QuantityLike<D> & ToMethods<D> & Legacy<D>;
-
-/** The public shape of a Quantity (see quantity.ts). */
-export interface QuantityLike<D extends Dimension> {
-  readonly value: number;
-  readonly unit: string;
-  readonly dimension: D;
-  to(unit: UnitKey<D>): number;
-  as(unit: UnitKey<D>): FluentQuantity<D>;
-  toBest(options?: BestOptions<D>): FluentQuantity<D>;
-  format(options?: FormatOptions): string;
-  toString(): string;
-}
+  ? Quantity<D>
+  : Quantity<D> & ToMethods<D> & Legacy<D>;
 
 type DimensionOfHelper<H extends string> = {
   [D in Dimension]: H extends Helper<D> ? D : never;

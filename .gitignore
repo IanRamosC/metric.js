@@ -6,3 +6,4 @@ dist
 site/*
 !site/images
 /metric.min.js
+test/types/*.generated.ts

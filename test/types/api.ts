@@ -1,7 +1,7 @@
 // Type-level tests: compiled with `npm run test:types`, never executed.
 // Imports resolve to the built declarations through the package's own "exports".
 // Every @ts-expect-error must be needed, or tsc fails.
-import metric, { convert, describe, isUnit, parse, units, version, type Dimension, type FluentQuantity, type UnitKey } from 'metricjs';
+import metric, { convert, describe, isUnit, parse, units, version, type Dimension, type FluentQuantity, type UnitInfo, type UnitKey } from 'metricjs';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const assertType = <T extends true>(): T => true as T;
@@ -53,10 +53,45 @@ if (isUnit(input)) convert(1, input);
 const parsed: FluentQuantity = parse('5 km');
 const value: number = parsed.value;
 
-// describe may return undefined
-const info = describe('km');
+// describe() of a known unit is typed; of any string it may be undefined
+const kmInfo = describe('km');
+assertType<Equal<typeof kmInfo.dimension, 'length'>>();
+declare const someString: string;
+const info = describe(someString);
 // @ts-expect-error: possibly undefined
 void info.symbol;
+
+// symbols are typed, so they can be passed back in
+const fromTable = units('mass')[0];
+if (fromTable) convert(1, fromTable.symbol).to('kg');
+assertType<Equal<typeof fromTable, UnitInfo<'mass'> | undefined>>();
+const km2 = convert(1, 'km');
+convert(5, 'mi').to(km2.unit);
+// @ts-expect-error: a mass symbol is not a length
+convert(5, 'mi').to(convert(1, 'kg').unit);
+
+// British spellings
+convert(1, 'kilometres').to('millimetres');
+convert(1, 'litre').to('millilitres');
+convert(1, 'metres per second').to('km/h');
+// @ts-expect-error: not a unit
+convert(1, 'kilometrez');
+
+// widening: a specific quantity fits where any quantity is expected
+const takesAny = (q: FluentQuantity): string => q.format();
+takesAny(convert(1, 'km'));
+takesAny(metric.celsius(3));
+const mixed: FluentQuantity[] = [convert(1, 'km'), convert(1, 'kg')];
+const narrowed = parse('5 km');
+if (narrowed.dimension === 'length') narrowed.to('m');
+
+// declarations that use metricjs types can be emitted (no "cannot be named")
+export const exported1 = metric.kilometers(5);
+export const exported2 = convert(5, 'km').as('mi');
+export const exported3 = parse('5 km');
+export const exported4 = units('length');
+export const exported5 = metric;
+void mixed;
 
 void miles;
 void feet;

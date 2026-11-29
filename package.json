@@ -41,7 +41,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -p .",
     "test": "node --test \"test/**/*.test.mjs\"",
-    "test:types": "tsc -p test/types",
+    "test:types": "node scripts/gen-type-tests.mjs && tsc -p test/types",
     "check:package": "publint && attw --pack . --profile node16 --exclude-entrypoints ./metric.min.js ./dist/metric.min.js",
     "size": "node scripts/size.mjs",
     "version": "node scripts/sync-version.mjs && git add src/version.ts",

@@ -1,5 +1,12 @@
 {
   "extends": "../../tsconfig.json",
-  "compilerOptions": { "types": [] },
+  "compilerOptions": {
+    "types": [],
+    // Emit declarations so names the public types depend on must be exported
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "../../node_modules/.cache/type-tests"
+  },
   "include": ["./*.ts", "./*.cts"]
 }

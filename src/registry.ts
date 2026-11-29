@@ -1,5 +1,5 @@
 import { MetricError, show } from './errors.js';
-import { TABLES, type Dimension, type System, type UnitDef, type UnitKey } from './units/index.js';
+import { TABLES, type Dimension, type DimensionOf, type System, type UnitDef, type UnitKey, type UnitSymbol } from './units/index.js';
 
 export interface ResolvedUnit extends UnitDef {
   readonly dimension: Dimension;
@@ -8,11 +8,11 @@ export interface ResolvedUnit extends UnitDef {
 }
 
 /** Public description of a unit. */
-export interface UnitInfo {
-  readonly symbol: string;
+export interface UnitInfo<D extends Dimension = Dimension> {
+  readonly symbol: UnitSymbol<D>;
   readonly name: string;
   readonly plural: string;
-  readonly dimension: Dimension;
+  readonly dimension: D;
   readonly system: System;
   readonly aliases: readonly string[];
   readonly note?: string;
@@ -108,7 +108,7 @@ export const unitsIn = (dimension: Dimension): readonly ResolvedUnit[] => BY_DIM
 
 export const info = (unit: ResolvedUnit): UnitInfo =>
   Object.freeze({
-    symbol: unit.symbol,
+    symbol: unit.symbol as UnitSymbol,
     name: unit.name,
     plural: unit.plural,
     dimension: unit.dimension,
@@ -121,7 +121,9 @@ export const info = (unit: ResolvedUnit): UnitInfo =>
 export const dimensions = (): Dimension[] => [...DIMENSIONS];
 
 /** Every unit, or the units of one dimension, in table order. */
-export const units = (dimension?: Dimension): UnitInfo[] => {
+export function units(): UnitInfo[];
+export function units<D extends Dimension>(dimension: D): UnitInfo<D>[];
+export function units(dimension?: Dimension): UnitInfo[] {
   if (dimension === undefined) return ALL.map(info);
   const list = BY_DIMENSION.get(dimension);
   if (!list) {
@@ -131,13 +133,15 @@ export const units = (dimension?: Dimension): UnitInfo[] => {
     );
   }
   return list.map(info);
-};
+}
 
 /** Look up a unit by symbol, alias, name or plural. Returns undefined if unknown. */
-export const describe = (unit: string): UnitInfo | undefined => {
+export function describe<const K extends UnitKey>(unit: K): UnitInfo<DimensionOf<K>>;
+export function describe(unit: string): UnitInfo | undefined;
+export function describe(unit: string): UnitInfo | undefined {
   const found = typeof unit === 'string' ? lookup(unit) : undefined;
   return found && info(found);
-};
+}
 
 /** Type guard for unit strings that come from users or config. */
 export const isUnit = (unit: string): unit is UnitKey => typeof unit === 'string' && lookup(unit) !== undefined;

@@ -1,6 +1,6 @@
 import { MetricError } from './errors.js';
 import { findUnit, unitsIn, type ResolvedUnit } from './registry.js';
-import { TABLES, type Dimension, type DimensionOf, type System, type UnitKey } from './units/index.js';
+import { TABLES, type Dimension, type DimensionOf, type System, type UnitKey, type UnitSymbol } from './units/index.js';
 import type { FluentQuantity } from './types.js';
 import { toNumber } from './value.js';
 
@@ -55,13 +55,13 @@ export const unitOf = (quantity: object): ResolvedUnit => UNITS.get(quantity) as
 export class Quantity<D extends Dimension = Dimension> {
   readonly value: number;
   /** Canonical symbol of the unit, e.g. `km` or `°C`. */
-  readonly unit: string;
+  readonly unit: UnitSymbol<D>;
   readonly dimension: D;
 
   /** @internal Use `convert()` instead. */
   constructor(value: number, unit: ResolvedUnit) {
     this.value = value;
-    this.unit = unit.symbol;
+    this.unit = unit.symbol as UnitSymbol<D>;
     this.dimension = unit.dimension as D;
     UNITS.set(this, unit);
     Object.freeze(this);

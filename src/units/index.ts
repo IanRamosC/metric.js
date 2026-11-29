@@ -41,9 +41,21 @@ type AliasOf<U> = U extends { readonly aliases: readonly (infer A extends string
 /** Canonical unit symbols, optionally limited to one dimension. */
 export type UnitSymbol<D extends Dimension = Dimension> = D extends Dimension ? Def<D>['symbol'] : never;
 
-/** Every spelling accepted for a unit: symbol, alias, name or plural. */
+type Spelling<D extends Dimension> = Def<D>['symbol'] | Def<D>['name'] | Def<D>['plural'] | AliasOf<Def<D>>;
+
+/** British spellings of the names: kilometre, millilitres, metres per second. */
+type British<K extends string> = K extends `${infer A}meter${infer B}`
+  ? `${A}metre${B}`
+  : K extends `${infer A}liter${infer B}`
+    ? `${A}litre${B}`
+    : never;
+
+/**
+ * Every spelling accepted for a unit: symbol, alias, name or plural, and
+ * British spellings of the names. At runtime names also match in any case.
+ */
 export type UnitKey<D extends Dimension = Dimension> = D extends Dimension
-  ? Def<D>['symbol'] | Def<D>['name'] | Def<D>['plural'] | AliasOf<Def<D>>
+  ? Spelling<D> | British<Spelling<D>>
   : never;
 
 /** The dimension a unit key belongs to. */

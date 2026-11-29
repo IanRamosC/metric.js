@@ -16,5 +16,8 @@ writeFileSync(
 // The package is "type": "module"; dist/metric.min.js is UMD, so mark dist/
 // as CommonJS for require('metricjs/metric.min.js'). .mjs/.cjs are unaffected.
 writeFileSync(new URL('package.json', dist), '{ "type": "commonjs" }\n');
+// index.d.cts can't import types from an .mjs file on TypeScript < 5.3, so
+// give it a copy of the declarations in CommonJS format (dist/ is commonjs).
+copyFileSync(new URL('index.d.mts', dist), new URL('types.d.ts', dist));
 copyFileSync(new URL('metric.min.js', dist), new URL('../metric.min.js', import.meta.url));
 console.log(`dist/index.mjs: ESM wrapper exporting ${names.join(', ')}`);

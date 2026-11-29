@@ -150,6 +150,10 @@ const unit: string = getUnitFromUser()
 if (isUnit(unit)) convert(1, unit) // narrowed
 ```
 
+The types accept every symbol, alias, name and plural in the tables, plus British spellings (`kilometres`). The runtime is more lenient: names also match in any case (`Kilometers`), so for strings from users, check them with `isUnit()`. A quantity whose dimension isn't known at compile time, like the result of `parse()`, accepts any unit in `.to()` and checks it at runtime.
+
+Tested with TypeScript 5.0 to 7.0, for ESM, CommonJS and bundler module settings. One limitation: inside a function that is generic over the unit (`<U extends UnitKey<'length'>>`), `.to()` can't be typed. Use a parameter of type `UnitKey<'length'>` instead.
+
 ## Units
 
 <!-- units:start -->
