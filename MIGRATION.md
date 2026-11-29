@@ -1,16 +1,16 @@
 # Migrating from 1.x to 2.0
 
 Most 1.x code runs unchanged on 2.0. `metric.kilometers(5).toMiles()` and
-every other 1.x helper and method still exist, through both `require()`
-and `import`.
+every other 1.x helper and method still exist, through `require()`,
+`import`, AMD `define()` and the `<script>` global, including in Jest.
 
 ## Requirements
 
-- **Node 22.12 or later.** The CommonJS entry point `require()`s the ES
-  module, which Node supports from 22.12. Browsers load
-  `dist/metric.min.js`, which defines `window.metric` as before.
-- The browser file moved from `metric.min.js` to `dist/metric.min.js`.
-  The CDN URL without a path (`cdn.jsdelivr.net/npm/metricjs`) still works.
+- **Node 22 or later** (1.x had no stated minimum). Browsers need ES2020.
+- The browser build is UMD, as before: `window.metric`, AMD or `require()`.
+  It lives at `dist/metric.min.js`, with a copy at the old path
+  `metric.min.js`, so pinned CDN URLs and `require('metricjs/metric.min.js')`
+  keep working. Other deep imports are blocked by the package's `exports`.
 
 ## Breaking changes
 
@@ -19,6 +19,8 @@ and `import`.
 | `metric.meters(true)` was 1 meter, `metric.meters('')` was 0 | Both throw `MetricError` with code `INVALID_VALUE`. Only finite numbers and plain decimal strings are accepted. |
 | Errors were plain `Error`s with free-form messages | Errors are `MetricError` with a `code` (see the README). Check `error.code`, not the message. |
 | `metric.value` and `metric.setValue()` exposed internal state | Removed. Keep the quantity instead: `const length = metric.meters(5)`. |
+| `new Number(3)` and `[5]` were accepted as values | Rejected with `INVALID_VALUE`; pass a number or numeric string. |
+| `Object.keys(metric.meters(1))` listed the to-methods | A quantity's own keys are `value`, `unit` and `dimension`; to-methods are on its prototype. They still work when detached (`const { toFeet } = q`). |
 | Results were raw floats (`1.1 m` → `110.00000000000001 cm`) | Rounded to 15 significant digits (`110`); temperatures also to 10 decimal places. |
 | Some constants were approximate | Exact definitions, a change already made in 1.0.2. |
 

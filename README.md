@@ -25,7 +25,7 @@ convert(72, '°F').as('°C').format({ digits: 1 }) // "22.2 °C"
 - **131 units in 13 dimensions**: length, area, volume, mass, time, temperature, speed, angle, pressure, energy, power, frequency and data
 - **Exact definitions** (international yard and pound, IAU light-year, IEC binary prefixes), with float noise rounded away
 - **Type-checked units**: `convert(1, 'km').to('kg')` is a compile error in TypeScript
-- **No dependencies**, under 6 kB gzipped; ESM, CommonJS and a browser build
+- **No dependencies**, about 6 kB gzipped; ESM, CommonJS and a browser build
 
 ## Install
 
@@ -33,7 +33,7 @@ convert(72, '°F').as('°C').format({ digits: 1 }) // "22.2 °C"
 npm install metricjs
 ```
 
-Node 22.12 or later, or any modern browser:
+Node 22 or later, or any modern browser:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/metricjs/dist/metric.min.js"></script>

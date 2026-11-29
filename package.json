@@ -34,7 +34,7 @@
   ],
   "sideEffects": false,
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22"
   },
   "scripts": {
     "build": "rm -rf dist && tsdown && node scripts/postbuild.mjs",

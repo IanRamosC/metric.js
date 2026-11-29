@@ -13,7 +13,8 @@ see [MIGRATION.md](./MIGRATION.md).
 - New: `MetricError` with a `code`, and "did you mean" hints for unknown units.
 - Changed: results are rounded to 15 significant digits.
 - Changed: invalid values such as `true` and `''` now throw.
-- Changed: requires Node 22.12 or later; the browser build is `dist/metric.min.js`.
+- Changed: requires Node 22 or later; the UMD browser build is `dist/metric.min.js`
+  (also kept at `metric.min.js`).
 - Removed: `metric.value` and `metric.setValue()`.
 - Deprecated: misspelled 1.x names such as `feets()` and `toMillimimeters()`.
 
