@@ -1,9 +1,10 @@
 name: Docs
 
 # Builds the docs site from the unit tables and deploys it to GitHub Pages.
-# Requires Settings → Pages → Source: "GitHub Actions". Until that is
-# switched on, run it by hand; then add `push: branches: [master]`.
+# Requires Settings → Pages → Source: "GitHub Actions".
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
