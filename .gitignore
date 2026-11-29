@@ -5,3 +5,4 @@ node_modules
 dist
 site/*
 !site/images
+/metric.min.js

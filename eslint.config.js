@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'site', 'node_modules'] },
+  { ignores: ['dist', 'site', 'node_modules', 'metric.min.js'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

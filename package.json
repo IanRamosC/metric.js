@@ -14,6 +14,14 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./metric.min.js": {
+      "types": "./dist/index.d.cts",
+      "default": "./dist/metric.min.js"
+    },
+    "./dist/metric.min.js": {
+      "types": "./dist/index.d.cts",
+      "default": "./dist/metric.min.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.cjs",
@@ -21,19 +29,20 @@
   "unpkg": "./dist/metric.min.js",
   "jsdelivr": "./dist/metric.min.js",
   "files": [
-    "dist"
+    "dist",
+    "metric.min.js"
   ],
   "sideEffects": false,
   "engines": {
     "node": ">=22.12"
   },
   "scripts": {
-    "build": "rm -rf dist && tsdown",
+    "build": "rm -rf dist && tsdown && node scripts/postbuild.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p .",
     "test": "node --test \"test/**/*.test.mjs\"",
     "test:types": "tsc -p test/types",
-    "check:package": "publint && attw --pack . --profile node16",
+    "check:package": "publint && attw --pack . --profile node16 --exclude-entrypoints ./metric.min.js ./dist/metric.min.js",
     "size": "node scripts/size.mjs",
     "version": "node scripts/sync-version.mjs && git add src/version.ts",
     "docs": "node scripts/build-docs.mjs",
