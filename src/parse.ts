@@ -16,7 +16,7 @@ export const parse = (input: string): FluentQuantity => {
   }
   const match = QUANTITY.exec(input);
   const [, number, unit] = match ?? [];
-  if (number === undefined || !unit) {
+  if (number === undefined || !unit || /^[\d/.]/.test(unit)) {
     throw new MetricError('PARSE_ERROR', `Cannot parse ${show(input)}: expected a number followed by a unit, such as "5 km".`);
   }
   return create(toNumber(number), findUnit(unit)) as FluentQuantity;

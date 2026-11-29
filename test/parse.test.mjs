@@ -23,6 +23,11 @@ describe('parse', () => {
     assert.throws(() => parse('1,000 m'), { code: 'PARSE_ERROR', message: /thousands separators/ });
   });
 
+  it('rejects fractions and spaced digits as parse errors', () => {
+    assert.throws(() => parse('1/2 cup'), { code: 'PARSE_ERROR' });
+    assert.throws(() => parse('1 000 m'), { code: 'PARSE_ERROR' });
+  });
+
   it('needs both a number and a unit', () => {
     assert.throws(() => parse('km'), { code: 'PARSE_ERROR' });
     assert.throws(() => parse('5'), { code: 'PARSE_ERROR' });

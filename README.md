@@ -56,9 +56,9 @@ convert(5, 'km').as('mi')                 // a Quantity: { value: 3.106855961186
 convert('2.5', 'kilometers').to('meters') // 2500
 ```
 
-A unit can be written as its symbol (`km`, `°C`, `ft²`), an alias (`sqft`, `C`, `kph`) or its name or plural (`kilometer`, `square feet`). Symbols and aliases are case-sensitive, because `MB` (megabyte), `Mb` (megabit) and `mbar` (millibar) are different units. Names and plurals are not case-sensitive.
+A unit can be written as its symbol (`km`, `°C`, `ft²`), an alias (`sqft`, `C`, `kph`) or its name or plural (`kilometer`, `square feet`). Symbols and aliases are case-sensitive, because `MB` (megabyte), `Mb` (megabit) and `mbar` (millibar) are different units. Names, plurals and word aliases (`celsius`, `sqft`) are not case-sensitive, and British spellings (`kilometres`, `litre`) work too.
 
-Quantities are immutable. Each one keeps its own value, so you can store them and convert them later.
+Quantities are immutable. Each one keeps its own value, so you can store them and convert them later. They don't turn into numbers on their own: use `.value` or `.to()` for maths and comparisons.
 
 ### Fluent API
 

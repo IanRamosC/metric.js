@@ -68,6 +68,23 @@ describe('convert', () => {
     assert.throws(() => convert(1e306, 'km').to('m'), code('OUT_OF_RANGE'));
   });
 
+  it('does not overflow when the result fits', () => {
+    assert.equal(convert(1e300, 'ly').to('au'), 6.32410770842663e304);
+    assert.equal(convert(1e300, 'F').to('C'), 5.55555555555556e299);
+  });
+
+  it('accepts British spellings and word aliases in any case', () => {
+    assert.equal(convert(1, 'kilometres').to('metres'), 1000);
+    assert.equal(convert(2, 'Litres').to('millilitre'), 2000);
+    assert.equal(convert(100, 'CELSIUS').to('Fahrenheit'), 212);
+    assert.equal(convert(1, 'SQFT').to('sqin'), 144);
+  });
+
+  it('does not guess from one character', () => {
+    assert.throws(() => convert(1, 'x'), { message: 'Unknown unit "x".' });
+    assert.throws(() => convert(1, ''), { message: 'Unknown unit "".' });
+  });
+
   it('suggests a close unit', () => {
     assert.throws(() => convert(1, 'mb'), { code: 'UNKNOWN_UNIT', message: 'Unknown unit "mb". Did you mean "Mb"?' });
     assert.throws(() => convert(1, 'kms'), { message: 'Unknown unit "kms". Did you mean "km"?' });

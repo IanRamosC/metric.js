@@ -38,14 +38,20 @@ for (const dimension of DIMENSIONS) {
     list.push(unit);
     ALL.push(unit);
     for (const key of [unit.symbol, ...unit.aliases]) EXACT.set(key, unit);
-    for (const key of [unit.name, unit.plural]) FOLDED.set(key.toLowerCase(), unit);
+    // Names, plurals and word-like aliases (celsius, sqft) match in any case
+    const words = unit.aliases.filter((alias) => /^[a-z][a-z ]{3,}$/i.test(alias));
+    for (const key of [unit.name, unit.plural, ...words]) FOLDED.set(key.toLowerCase(), unit);
   }
   BY_DIMENSION.set(dimension, list);
 }
 
+/** British spellings: metre, litre (kilometres, millilitre, ...). */
+const american = (key: string): string => key.replace(/metre/g, 'meter').replace(/litre/g, 'liter');
+
 export const lookup = (unit: string): ResolvedUnit | undefined => {
   const key = unit.trim();
-  return EXACT.get(key) ?? FOLDED.get(key.toLowerCase());
+  const folded = key.toLowerCase();
+  return EXACT.get(key) ?? FOLDED.get(folded) ?? FOLDED.get(american(folded));
 };
 
 const distance = (a: string, b: string): number => {
@@ -71,6 +77,7 @@ const distance = (a: string, b: string): number => {
  */
 export const suggest = (unit: string): string | undefined => {
   unit = unit.trim();
+  if (unit.length < 2) return undefined;
   const folded = unit.toLowerCase();
   const limit = Math.max(1, Math.floor(unit.length / 4));
   let best: { key: string; score: number; exact: number } | undefined;

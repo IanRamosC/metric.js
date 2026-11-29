@@ -14,10 +14,14 @@ const significant = (x: number): number => Number(x.toPrecision(15));
  */
 export const convertValue = (value: number, from: ResolvedUnit, to: ResolvedUnit): number => {
   if (from === to) return value;
-  const result =
-    from.offset === 0 && to.offset === 0
-      ? significant((value * from.factor) / to.factor)
-      : significant(Math.round((((value + from.offset) * from.factor) / to.factor - to.offset) * 1e10) / 1e10);
+  let result: number;
+  if (from.offset === 0 && to.offset === 0) {
+    // Ratio first, so huge values that fit in the target unit don't overflow on the way
+    result = significant(value * (from.factor / to.factor));
+  } else {
+    const raw = (value + from.offset) * (from.factor / to.factor) - to.offset;
+    result = significant(Math.abs(raw) < 1e5 ? Math.round(raw * 1e10) / 1e10 : raw);
+  }
   if (!Number.isFinite(result)) {
     throw new MetricError('OUT_OF_RANGE', `${value} ${from.symbol} in ${to.symbol} is out of range.`);
   }

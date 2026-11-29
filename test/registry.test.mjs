@@ -50,7 +50,8 @@ suite('uniqueness across all dimensions', () => {
     for (const unit of all) for (const key of [unit.symbol, ...unit.aliases]) exact.set(key, unit.symbol);
     const folded = new Map();
     for (const unit of all) {
-      for (const key of [unit.name, unit.plural]) {
+      const words = unit.aliases.filter((alias) => /^[a-z][a-z ]{3,}$/i.test(alias));
+      for (const key of [unit.name, unit.plural, ...words]) {
         owner(folded, key.toLowerCase(), unit, 'name');
         const shadowed = exact.get(key);
         assert.ok(shadowed === undefined || shadowed === unit.symbol, `name "${key}" equals the symbol of ${shadowed}`);
