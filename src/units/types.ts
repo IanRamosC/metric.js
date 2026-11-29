@@ -1,6 +1,6 @@
 /**
  * Measurement system or unit family. `toBest()` only picks units from the
- * same system as the source unit (`other` falls back to `metric`).
+ * same system as the source unit; `other` units are left as they are.
  */
 export type System = 'metric' | 'imperial' | 'us' | 'iec' | 'bit' | 'other';
 

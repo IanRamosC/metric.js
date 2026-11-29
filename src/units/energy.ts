@@ -12,6 +12,6 @@ export const energy = [
   { symbol: 'cal', name: 'calorie', plural: 'calories', helper: 'calories', factor: 4.184, system: 'other' },
   { symbol: 'kcal', name: 'kilocalorie', plural: 'kilocalories', helper: 'kilocalories', factor: 4184, system: 'other', aliases: ['Cal'] },
   { symbol: 'eV', name: 'electronvolt', plural: 'electronvolts', helper: 'electronvolts', factor: 1.602176634e-19, system: 'other' },
-  { symbol: 'BTU', name: 'British thermal unit', plural: 'British thermal units', helper: 'britishThermalUnits', factor: 1055.05585262, system: 'other', aliases: ['Btu'] },
-  { symbol: 'ft-lb', name: 'foot-pound', plural: 'foot-pounds', helper: 'footPounds', factor: 1.3558179483314003, system: 'other', aliases: ['ft-lbf', 'ft·lbf'] },
+  { symbol: 'BTU', name: 'British thermal unit', plural: 'British thermal units', helper: 'britishThermalUnits', factor: 1055.05585262, system: 'imperial', aliases: ['Btu'] },
+  { symbol: 'ft-lb', name: 'foot-pound', plural: 'foot-pounds', helper: 'footPounds', factor: 1.3558179483314003, system: 'imperial', aliases: ['ft-lbf', 'ft·lbf'] },
 ] as const satisfies readonly UnitDef[];

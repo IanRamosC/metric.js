@@ -83,7 +83,7 @@ convert(1500, 'm').toBest({ system: 'imperial' }) // 4921.25984251968 ft
 convert(3, 'h').toBest({ units: ['min'] })        // 180 min
 ```
 
-`toBest()` picks the largest unit where the value is at least 1, from the source unit's system: `metric`, `imperial`, `us`, `iec` (KiB, MiB…) or `bit`. Units without a system, like nautical miles, use metric.
+`toBest()` picks the largest unit where the value is at least 1, from the source unit's system: `metric`, `imperial`, `us`, `iec` (KiB, MiB…) or `bit`. Units without a natural scale, like nautical miles, psi or rpm, are returned as they are. `us` uses imperial units where the two share them (length, area, mass).
 
 ### Format
 

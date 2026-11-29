@@ -27,8 +27,19 @@ describe('toBest', () => {
     assert.deepEqual(best(convert(48, 'tsp').toBest()), [1, 'cup']);
   });
 
-  it('uses metric for units outside a system', () => {
-    assert.deepEqual(best(convert(5, 'nmi').toBest()), [9.26, 'km']);
+  it('leaves units outside a system, or without candidates in it, unchanged', () => {
+    for (const [value, unit] of [[5, 'nmi'], [32, 'psi'], [30, 'inHg'], [10000, 'BTU'], [200, 'hp'], [100, 'in³'], [2000, 'kcal'], [3000, 'rpm']]) {
+      assert.deepEqual(best(convert(value, unit).toBest()), [value, unit]);
+    }
+  });
+
+  it('falls back from us to imperial where there are no US-only units', () => {
+    assert.deepEqual(best(convert(5, 'km').toBest({ system: 'us' })), [3.10685596118667, 'mi']);
+    assert.deepEqual(best(convert(2, 'short-ton').toBest()), [4000, 'lb']);
+  });
+
+  it('rejects an unknown system', () => {
+    assert.throws(() => convert(1, 'm').toBest({ system: 'SI' }), { code: 'INVALID_VALUE' });
   });
 
   it('returns the same quantity when there are no candidates', () => {

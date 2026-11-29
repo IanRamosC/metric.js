@@ -25,7 +25,7 @@ export const convertValue = (value: number, from: ResolvedUnit, to: ResolvedUnit
 };
 
 export interface BestOptions<D extends Dimension> {
-  /** Measurement system to pick from. Defaults to the source unit's. */
+  /** Measurement system to pick from. Defaults to the source unit's; units outside a system (`other`) are returned unchanged. */
   readonly system?: System;
   /** Pick from exactly these units instead. */
   readonly units?: readonly UnitKey<D>[];
@@ -39,6 +39,8 @@ export interface FormatOptions {
   /** Any locale `Intl.NumberFormat` accepts. Defaults to `en-US`, so output is the same everywhere. */
   readonly locale?: string;
 }
+
+const SYSTEMS: readonly System[] = ['metric', 'imperial', 'us', 'iec', 'bit', 'other'];
 
 const UNITS = new WeakMap<object, ResolvedUnit>();
 
@@ -82,8 +84,16 @@ export class Quantity<D extends Dimension = Dimension> {
     if (options.units) {
       candidates = options.units.map((unit) => target(this, unit));
     } else {
-      const system = options.system ?? (from.system === 'other' ? 'metric' : from.system);
-      candidates = unitsIn(from.dimension).filter((unit) => unit.best && unit.system === system);
+      const system = options.system ?? from.system;
+      if (!SYSTEMS.includes(system)) {
+        throw new MetricError('INVALID_VALUE', `Unknown system ${JSON.stringify(system)}. Expected one of: ${SYSTEMS.join(', ')}.`);
+      }
+      const inSystem = (wanted: System) =>
+        unitsIn(from.dimension).filter((unit) => unit.best && unit.system === wanted);
+      candidates = inSystem(system);
+      // Length, area and mass share their customary units between the US and
+      // the UK; those are tagged imperial.
+      if (candidates.length === 0 && system === 'us') candidates = inSystem('imperial');
     }
     if (candidates.length === 0) return self;
 
