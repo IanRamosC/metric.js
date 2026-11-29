@@ -32,7 +32,17 @@ for (const [label, metric] of [['require', require('../dist/index.cjs')], ['impo
     it('converts area', () => {
       close(metric.hectares(1).toSquareMeters(), 10000);
       close(metric.squareKilometers(1).toHectares(), 100);
-      close(metric.squareFoots(1).toSquareInches(), 144, 6);
+      close(metric.squareFoots(1).toSquareInches(), 144);
+      close(metric.squareYards(1).toSquareFoots(), 9);
+      close(metric.squareMiles(1).toAcres(), 640);
+      close(metric.acres(1).toSquareFoots(), 43560);
+    });
+
+    it('uses exact unit definitions', () => {
+      close(metric.lightyears(1).toMeters(), 9460730472580800);
+      close(metric.longtons(1).toPounds(), 2240);
+      close(metric.pounds(1).toOunces(), 16);
+      close(metric.milesPerHour(60).toKilometersPerHour(), 96.56064);
     });
 
     it('converts time', () => {
@@ -71,6 +81,25 @@ for (const [label, metric] of [['require', require('../dist/index.cjs')], ['impo
     it('accepts zero and numeric strings', () => {
       assert.equal(metric.meters(0).toCentimeters(), 0);
       close(metric.meters('2').toCentimeters(), 200);
+    });
+
+    it('keeps each value independent of later calls', () => {
+      const length = metric.meters(5);
+      const temperature = metric.celsius(100);
+      metric.kilometers(1);
+      metric.fahrenheit(0);
+      close(length.toCentimeters(), 500);
+      close(temperature.toKelvin(), 373.15);
+    });
+
+    it('works when a helper is destructured', () => {
+      const { meters } = metric;
+      close(meters(2).toCentimeters(), 200);
+    });
+
+    it('no longer exposes the last value set (removed in 2.0)', () => {
+      metric.grams(3);
+      assert.equal(metric.value, undefined);
     });
 
     it('throws on invalid input', () => {
