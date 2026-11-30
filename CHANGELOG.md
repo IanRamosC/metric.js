@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.0.0-rc.0
+
+Release candidate: 2.0.0 will be this code with only the version changed.
 
 - Changed: scientific notation uses a lowercase `e` (`1.5e-7 m`), as JavaScript does.
 - Docs: a bare `degrees` parses as an angle; the README now says most (not all) 1.x code
