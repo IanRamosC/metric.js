@@ -144,7 +144,9 @@ export class Quantity<D extends Dimension = Dimension> {
       printed = Number(numberFormat('en-US', rounding, false).format(this.value));
     }
     const unit = unitOf(this);
-    const number = numberFormat(locale, rounding, true).format(printed === 0 ? 0 : this.value);
+    let number = numberFormat(locale, rounding, true).format(printed === 0 ? 0 : this.value);
+    // Intl writes 1.5E-7; JavaScript writes 1.5e-7, which is what readers expect
+    if (rounding === 'scientific') number = number.replace('E', 'e');
     if (style === 'short') return `${number} ${unit.symbol}`;
     return `${number} ${Math.abs(printed) === 1 ? unit.name : unit.plural}`;
   }

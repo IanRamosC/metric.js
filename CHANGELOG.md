@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Changed: scientific notation uses a lowercase `e` (`1.5e-7 m`), as JavaScript does.
+- Docs: a bare `degrees` parses as an angle; the README now says most (not all) 1.x code
+  runs unchanged, matching MIGRATION.md.
+
 ## 2.0.0-beta.2
 
 From testing beta.1:

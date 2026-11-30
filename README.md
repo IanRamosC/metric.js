@@ -42,7 +42,7 @@ Node 22 or later, or any modern browser:
 </script>
 ```
 
-Upgrading from 1.x? See [MIGRATION.md](https://github.com/IanRamosC/metric.js/blob/master/MIGRATION.md), and [CHANGELOG.md](https://github.com/IanRamosC/metric.js/blob/master/CHANGELOG.md) for every release. Your 1.x code keeps working.
+Upgrading from 1.x? See [MIGRATION.md](https://github.com/IanRamosC/metric.js/blob/master/MIGRATION.md), and [CHANGELOG.md](https://github.com/IanRamosC/metric.js/blob/master/CHANGELOG.md) for every release. Most 1.x code runs unchanged.
 
 ## Usage
 
@@ -96,7 +96,7 @@ convert(1234.5, 'm').format({ locale: 'de-DE' }) // "1.234,5 m"
 String(convert(100, 'C'))                        // "100 °C"
 ```
 
-Options: `digits` (maximum fraction digits, default 2), `style` (`'short'` or `'long'`) and `locale` (default `en-US`, so output is the same on every machine). Without `digits`, a value that would round to 0 shows 2 significant digits instead: `convert(0.004, 'm').format()` is `"0.004 m"`, and below 0.000001 it switches to scientific notation (`"1E-20 m"`). Pass `digits` to always round: `format({ digits: 2 })` is `"0 m"`.
+Options: `digits` (maximum fraction digits, default 2), `style` (`'short'` or `'long'`) and `locale` (default `en-US`, so output is the same on every machine). Without `digits`, a value that would round to 0 shows 2 significant digits instead: `convert(0.004, 'm').format()` is `"0.004 m"`, and below 0.000001 it switches to scientific notation (`"1e-20 m"`). Pass `digits` to always round: `format({ digits: 2 })` is `"0 m"`.
 
 A quantity turns into this text in templates and concatenation (`` `${q}` ``), but not into a number: `a > b` would compare text, and `"10 km" < "9 km"`. So numeric use throws `INVALID_VALUE`. Compare values in one unit instead:
 
@@ -120,7 +120,7 @@ parse('1 1/2 cups').value      // 1.5
 parse('10 sq ft').unit         // "ft²"
 ```
 
-Fractions (`1/2`, `1 1/2`, `1½`), typed-out symbols (`m^2`, `° C`, `km / h`) and common abbreviations (`fl oz`, `sq ft`, `hrs`, `mins`, `72 degrees F`) work in `parse()`, `convert()` and `isUnit()`. Mixed units such as `5 ft 11 in` are not supported yet. Commas are rejected rather than guessed, since `1,000` could mean a thousand or one.
+Fractions (`1/2`, `1 1/2`, `1½`), typed-out symbols (`m^2`, `° C`, `km / h`) and common abbreviations (`fl oz`, `sq ft`, `hrs`, `mins`, `72 degrees F`) work in `parse()`, `convert()` and `isUnit()`. Mixed units such as `5 ft 11 in` are not supported yet. A bare `degrees` is an angle: `parse('100 degrees')` is 100°, so write `100 degrees F` or `100 °C` for temperatures. Commas are rejected rather than guessed, since `1,000` could mean a thousand or one.
 
 ### Look up units
 

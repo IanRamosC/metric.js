@@ -128,9 +128,11 @@ describe('beta.1 feedback', () => {
   });
 
   it('uses scientific notation for very small values', () => {
-    assert.equal(convert(1e-20, 'm').format(), '1E-20 m');
-    assert.equal(convert(-1.234e-9, 'm').format(), '-1.2E-9 m');
-    assert.equal(convert(1e-20, 'm').format({ style: 'long' }), '1E-20 meters');
+    assert.equal(convert(1e-20, 'm').format(), '1e-20 m');
+    assert.equal(convert(-1.234e-9, 'm').format(), '-1.2e-9 m');
+    assert.equal(convert(1.5e-7, 'm').format({ locale: 'de-DE' }), '1,5e-7 m');
+    assert.equal(parse(convert(1.5e-7, 'm').format()).value, 1.5e-7);
+    assert.equal(convert(1e-20, 'm').format({ style: 'long' }), '1e-20 meters');
     assert.equal(convert(0.00012, 'm').format(), '0.00012 m');
     assert.equal(convert(1e-20, 'm').format({ digits: 2 }), '0 m');
   });
