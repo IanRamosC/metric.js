@@ -23,8 +23,7 @@ describe('parse', () => {
     assert.throws(() => parse('1,000 m'), { code: 'PARSE_ERROR', message: /thousands separators/ });
   });
 
-  it('rejects fractions and spaced digits as parse errors', () => {
-    assert.throws(() => parse('1/2 cup'), { code: 'PARSE_ERROR' });
+  it('rejects spaced digits as parse errors', () => {
     assert.throws(() => parse('1 000 m'), { code: 'PARSE_ERROR' });
   });
 

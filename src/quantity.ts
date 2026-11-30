@@ -4,6 +4,17 @@ import { TABLES, type Dimension, type DimensionOf, type System, type UnitKey, ty
 import type { FluentQuantity } from './types.js';
 import { toNumber } from './value.js';
 
+/**
+ * The unit parameter of `to()` and `as()`. For a unit of another dimension,
+ * the parameter type becomes a message, so the error reads
+ * `... not assignable to parameter of type '"kg is not a unit of length"'`.
+ */
+export type UnitOf<D extends Dimension, U extends string> = U extends UnitKey<D>
+  ? U
+  : [Dimension] extends [D]
+    ? `${U} is not a known unit`
+    : `${U} is not a unit of ${D}`;
+
 const significant = (x: number): number => Number(x.toPrecision(15));
 
 /**
@@ -36,7 +47,7 @@ export interface BestOptions<D extends Dimension> {
 }
 
 export interface FormatOptions {
-  /** Maximum fraction digits, 0 to 20. Default 2. */
+  /** Maximum fraction digits, 0 to 20. Default 2, or 2 significant digits for values that would otherwise print as 0. */
   readonly digits?: number;
   /** `short` uses the symbol (`1.5 km`), `long` the name (`1.5 kilometers`). */
   readonly style?: 'short' | 'long';
@@ -68,12 +79,12 @@ export class Quantity<D extends Dimension = Dimension> {
   }
 
   /** The value in another unit of the same dimension. */
-  to(unit: UnitKey<D>): number {
+  to<const U extends UnitKey<D> | (string & {})>(unit: UnitOf<D, U>): number {
     return convertValue(this.value, unitOf(this), target(this, unit));
   }
 
   /** The same quantity expressed in another unit. */
-  as(unit: UnitKey<D>): FluentQuantity<D> {
+  as<const U extends UnitKey<D> | (string & {})>(unit: UnitOf<D, U>): FluentQuantity<D> {
     const to = target(this, unit);
     return create(convertValue(this.value, unitOf(this), to), to) as FluentQuantity<D>;
   }
@@ -109,26 +120,29 @@ export class Quantity<D extends Dimension = Dimension> {
       : (create(convertValue(this.value, from, chosen), chosen) as FluentQuantity<D>);
   }
 
-  /** `1.5 km`, or `1.5 kilometers` with `style: 'long'`. */
+  /**
+   * `1.5 km`, or `1.5 kilometers` with `style: 'long'`. Without `digits`, a
+   * value that would round to 0 is shown to 2 significant digits instead
+   * (`0.004 m`).
+   */
   format(options: FormatOptions = {}): string {
-    const { digits = 2, style = 'short', locale = 'en-US' } = options;
-    if (!Number.isInteger(digits) || digits < 0 || digits > 20) {
+    const { digits, style = 'short', locale = 'en-US' } = options;
+    if (digits !== undefined && (!Number.isInteger(digits) || digits < 0 || digits > 20)) {
       throw new MetricError('INVALID_VALUE', `Expected digits to be an integer from 0 to 20, got ${String(digits)}.`);
     }
     if (style !== 'short' && style !== 'long') {
       throw new MetricError('INVALID_VALUE', `Expected style to be "short" or "long", got ${JSON.stringify(style)}.`);
     }
-    let formatter: Intl.NumberFormat;
-    try {
-      formatter = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });
-    } catch {
-      throw new MetricError('INVALID_VALUE', `Unsupported locale ${JSON.stringify(locale)}.`);
-    }
+    let rounding: Rounding = digits ?? 2;
     // Round the way Intl does, so "-0.001" prints as 0 and singular/plural
     // follows the printed number (1.005 prints as 1.01: plural).
-    const printed = Number(new Intl.NumberFormat('en-US', { maximumFractionDigits: digits, useGrouping: false }).format(this.value));
+    let printed = Number(numberFormat('en-US', rounding, false).format(this.value));
+    if (printed === 0 && this.value !== 0 && digits === undefined) {
+      rounding = 'significant';
+      printed = Number(numberFormat('en-US', rounding, false).format(this.value));
+    }
     const unit = unitOf(this);
-    const number = formatter.format(printed === 0 ? 0 : this.value);
+    const number = numberFormat(locale, rounding, true).format(printed === 0 ? 0 : this.value);
     if (style === 'short') return `${number} ${unit.symbol}`;
     return `${number} ${Math.abs(printed) === 1 ? unit.name : unit.plural}`;
   }
@@ -136,7 +150,46 @@ export class Quantity<D extends Dimension = Dimension> {
   toString(): string {
     return this.format();
   }
+
+  /**
+   * Quantities are strings in templates and concatenation, but not numbers:
+   * `a > b` would compare text ("10 km" < "9 km"), so it throws instead.
+   */
+  [Symbol.toPrimitive](hint: string): string {
+    if (hint === 'number') {
+      throw new MetricError(
+        'INVALID_VALUE',
+        `Cannot use ${this.format()} as a number. Use .value, or convert both sides to one unit: a.to('${this.unit}') > b.to('${this.unit}').`,
+      );
+    }
+    return this.format();
+  }
 }
+
+/** Fraction digits, or 2 significant digits for values that would round to 0. */
+type Rounding = number | 'significant';
+
+const FORMATTERS = new Map<string, Intl.NumberFormat>();
+
+/** Intl.NumberFormat is slow to create, so keep one per locale and rounding. */
+const numberFormat = (locale: string, rounding: Rounding, grouping: boolean): Intl.NumberFormat => {
+  const key = `${locale}|${rounding}|${grouping}`;
+  let formatter = FORMATTERS.get(key);
+  if (!formatter) {
+    try {
+      formatter = new Intl.NumberFormat(locale, {
+        ...(rounding === 'significant' ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: rounding }),
+        // Leave grouping at the locale default, which differs from `true` in some locales
+        ...(grouping ? {} : { useGrouping: false }),
+      });
+    } catch {
+      throw new MetricError('INVALID_VALUE', `Unsupported locale ${JSON.stringify(locale)}.`);
+    }
+    if (FORMATTERS.size >= 100) FORMATTERS.clear();
+    FORMATTERS.set(key, formatter);
+  }
+  return formatter;
+};
 
 const target = (quantity: object, unit: unknown): ResolvedUnit => {
   const from = unitOf(quantity);

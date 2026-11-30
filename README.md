@@ -85,6 +85,8 @@ convert(3, 'h').toBest({ units: ['min'] })        // 180 min
 
 `toBest()` picks the largest unit where the value is at least 1, from the source unit's system: `metric`, `imperial`, `us`, `iec` (KiB, MiB…) or `bit`. Units without a natural scale, like nautical miles, psi or rpm, are returned as they are. `us` uses imperial units where the two share them (length, area, mass).
 
+It picks from everyday units: US volume goes teaspoon, tablespoon, fluid ounce, cup, pint, quart, gallon (`convert(1, 'L').toBest({ system: 'us' })` is `1.06 qt`). Yards, stones, astronomical units and light-years are left out; to use them, list the units yourself: `toBest({ units: ['km', 'au', 'ly'] })`.
+
 ### Format
 
 ```js
@@ -94,7 +96,15 @@ convert(1234.5, 'm').format({ locale: 'de-DE' }) // "1.234,5 m"
 String(convert(100, 'C'))                        // "100 °C"
 ```
 
-Options: `digits` (maximum fraction digits, default 2), `style` (`'short'` or `'long'`) and `locale` (default `en-US`, so output is the same on every machine).
+Options: `digits` (maximum fraction digits, default 2), `style` (`'short'` or `'long'`) and `locale` (default `en-US`, so output is the same on every machine). Without `digits`, a value that would round to 0 shows 2 significant digits instead: `convert(0.004, 'm').format()` is `"0.004 m"`. Pass `digits` to always round: `format({ digits: 2 })` is `"0 m"`.
+
+A quantity turns into this text in templates and concatenation (`` `${q}` ``), but not into a number: `a > b` would compare text, and `"10 km" < "9 km"`. So numeric use throws `INVALID_VALUE`. Compare values in one unit instead:
+
+```js
+const a = convert(10, 'km'), b = convert(9000, 'm')
+a > b                    // throws MetricError
+a.to('km') > b.to('km')  // true
+```
 
 ### Parse
 
@@ -104,9 +114,11 @@ import { parse } from 'metricjs'
 parse('5 km').to('mi')         // 3.10685596118667
 parse('-3.5e2 °C').value       // -350
 parse('2.5 Kilometers').unit   // "km"
+parse('1 1/2 cups').value      // 1.5
+parse('10 sq ft').unit         // "ft²"
 ```
 
-Commas are rejected rather than guessed, since `1,000` could mean a thousand or one.
+Fractions (`1/2`, `1 1/2`), typed-out symbols (`m^2`, `° C`, `km / h`) and common abbreviations (`fl oz`, `sq ft`, `hrs`, `mins`) work in `parse()`, `convert()` and `isUnit()`. Commas are rejected rather than guessed, since `1,000` could mean a thousand or one.
 
 ### Look up units
 
@@ -136,6 +148,8 @@ Every error is a `MetricError` with a `code`:
 
 Results are rounded to 15 significant digits, the most a JavaScript number can represent reliably. That removes floating-point noise: `1.1 m` is `110 cm`, not `110.00000000000001`. Temperature conversions also round to 10 decimal places, so `0 °C` is exactly `32 °F`. Converting to the same unit returns the value unchanged.
 
+Temperatures below absolute zero are converted like any other value, as in 1.x, rather than rejected.
+
 A year (`yr`) is 365 days. There is no month unit, because months vary in length.
 
 ### TypeScript
@@ -149,6 +163,8 @@ metric.kilometers(1).toGrams()   // error
 const unit: string = getUnitFromUser()
 if (isUnit(unit)) convert(1, unit) // narrowed
 ```
+
+A unit from the wrong dimension fails with a message in the parameter type: `Argument of type '"kg"' is not assignable to parameter of type '"kg is not a unit of length"'`.
 
 The types accept every symbol, alias, name and plural in the tables, plus British spellings (`kilometres`). The runtime is more lenient: names also match in any case (`Kilometers`), so for strings from users, check them with `isUnit()`. A quantity whose dimension isn't known at compile time, like the result of `parse()`, accepts any unit in `.to()` and checks it at runtime.
 
@@ -189,14 +205,14 @@ Tested with TypeScript 5.0 to 7.0, for ESM, CommonJS and bundler module settings
 |---|---|---|---|
 | `mm²` | square millimeter | `mm2` | `squareMillimeters()` |
 | `cm²` | square centimeter | `cm2` | `squareCentimeters()` |
-| `m²` | square meter | `m2` `sqm` | `squareMeters()` |
+| `m²` | square meter | `m2` `sqm` `sq m` | `squareMeters()` |
 | `ha` | hectare |  | `hectares()` |
-| `km²` | square kilometer | `km2` `sqkm` | `squareKilometers()` |
-| `in²` | square inch | `in2` `sqin` | `squareInches()` |
-| `ft²` | square foot | `ft2` `sqft` | `squareFeet()` |
-| `yd²` | square yard | `yd2` `sqyd` | `squareYards()` |
+| `km²` | square kilometer | `km2` `sqkm` `sq km` | `squareKilometers()` |
+| `in²` | square inch | `in2` `sqin` `sq in` | `squareInches()` |
+| `ft²` | square foot | `ft2` `sqft` `sq ft` | `squareFeet()` |
+| `yd²` | square yard | `yd2` `sqyd` `sq yd` | `squareYards()` |
 | `ac` | acre |  | `acres()` |
-| `mi²` | square mile | `mi2` `sqmi` | `squareMiles()` |
+| `mi²` | square mile | `mi2` `sqmi` `sq mi` | `squareMiles()` |
 
 </details>
 
@@ -211,7 +227,7 @@ Tested with TypeScript 5.0 to 7.0, for ESM, CommonJS and bundler module settings
 | `m³` | cubic meter | `m3` | `cubicMeters()` |
 | `tsp` | teaspoon |  | `teaspoons()` |
 | `tbsp` | tablespoon |  | `tablespoons()` |
-| `fl-oz` | fluid ounce | `floz` | `fluidOunces()` |
+| `fl-oz` | fluid ounce | `floz` `fl oz` | `fluidOunces()` |
 | `cup` | cup |  | `cups()` |
 | `pt` | pint |  | `pints()` |
 | `qt` | quart |  | `quarts()` |
@@ -255,12 +271,12 @@ Tested with TypeScript 5.0 to 7.0, for ESM, CommonJS and bundler module settings
 | `ms` | millisecond |  | `milliseconds()` |
 | `cs` | centisecond |  | `centiseconds()` |
 | `ds` | decisecond |  | `deciseconds()` |
-| `s` | second | `sec` | `seconds()` |
-| `min` | minute |  | `minutes()` |
-| `h` | hour | `hr` | `hours()` |
+| `s` | second | `sec` `secs` | `seconds()` |
+| `min` | minute | `mins` | `minutes()` |
+| `h` | hour | `hr` `hrs` | `hours()` |
 | `d` | day |  | `days()` |
-| `wk` | week | `w` | `weeks()` |
-| `yr` | year (365 days) | `y` | `years()` |
+| `wk` | week | `w` `wks` | `weeks()` |
+| `yr` | year (365 days) | `y` `yrs` | `years()` |
 
 </details>
 

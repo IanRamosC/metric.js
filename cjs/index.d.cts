@@ -18,6 +18,7 @@ declare namespace metric {
   export type ToMethods<D extends Dimension> = import('./types.js').ToMethods<D>;
   export type BestOptions<D extends Dimension> = import('./types.js').BestOptions<D>;
   export type FormatOptions = import('./types.js').FormatOptions;
+  export type UnitOf<D extends import('./types.js').Dimension, U extends string> = import('./types.js').UnitOf<D, U>;
   export type UnitInfo = import('./types.js').UnitInfo;
   export type ErrorCode = import('./types.js').ErrorCode;
   export type Metric = import('./types.js').Metric;

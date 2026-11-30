@@ -48,10 +48,18 @@ for (const dimension of DIMENSIONS) {
 /** British spellings: metre, litre (kilometres, millilitre, ...). */
 const american = (key: string): string => key.replace(/metre/g, 'meter').replace(/litre/g, 'liter');
 
-export const lookup = (unit: string): ResolvedUnit | undefined => {
-  const key = unit.trim();
+const find = (key: string): ResolvedUnit | undefined => {
   const folded = key.toLowerCase();
   return EXACT.get(key) ?? FOLDED.get(folded) ?? FOLDED.get(american(folded));
+};
+
+/** Typed-out forms of the table spellings: m^2, ° C, km / h. */
+const tidy = (key: string): string =>
+  key.replace(/\^2$/, '²').replace(/\^3$/, '³').replace(/°\s+/, '°').replace(/\s*\/\s*/, '/');
+
+export const lookup = (unit: string): ResolvedUnit | undefined => {
+  const key = unit.trim();
+  return find(key) ?? find(tidy(key));
 };
 
 const distance = (a: string, b: string): number => {
@@ -70,28 +78,59 @@ const distance = (a: string, b: string): number => {
   return previous[b.length] ?? 0;
 };
 
+const commonPrefix = (a: string, b: string): number => {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i;
+};
+
 /**
- * Closest known spelling, compared case-insensitively, allowing one edit per
- * four characters (at least one). Ties go to the smaller case-sensitive
- * distance, then to table order.
+ * Units the input could have meant. Spellings that differ only in case are
+ * all returned (`mb`: `MB` and `Mb`), bytes before bits. Otherwise the
+ * closest spelling, compared case-insensitively and allowing one edit per
+ * four characters (at least one); ties go to the longer shared start
+ * (`kmm`: `km`, not `mm`), then the smaller case-sensitive distance, then
+ * table order.
  */
-export const suggest = (unit: string): string | undefined => {
+export const suggest = (unit: string): string[] => {
   unit = unit.trim();
-  if (unit.length < 2) return undefined;
+  if (unit.length < 2) return [];
   const folded = unit.toLowerCase();
+  const sameLetters = ALL.filter((candidate) =>
+    [candidate.symbol, ...candidate.aliases].some((key) => key.toLowerCase() === folded),
+  );
+  if (sameLetters.length > 0) {
+    return [...sameLetters]
+      .sort((a, b) => Number(a.system === 'bit') - Number(b.system === 'bit'))
+      .map((candidate) => candidate.symbol);
+  }
   const limit = Math.max(1, Math.floor(unit.length / 4));
-  let best: { key: string; score: number; exact: number } | undefined;
+  let best: { key: string; score: number; prefix: number; exact: number } | undefined;
   for (const candidate of ALL) {
     for (const key of [candidate.symbol, ...candidate.aliases, candidate.name, candidate.plural]) {
-      const score = distance(folded, key.toLowerCase());
+      const lower = key.toLowerCase();
+      const score = distance(folded, lower);
       if (score > limit) continue;
+      const prefix = commonPrefix(folded, lower);
       const exact = distance(unit, key);
-      if (!best || score < best.score || (score === best.score && exact < best.exact)) {
-        best = { key, score, exact };
+      if (
+        !best ||
+        score < best.score ||
+        (score === best.score && (prefix > best.prefix || (prefix === best.prefix && exact < best.exact)))
+      ) {
+        best = { key, score, prefix, exact };
       }
     }
   }
-  return best?.key;
+  return best ? [best.key] : [];
+};
+
+const hint = (unit: string): string => {
+  const options = suggest(unit);
+  if (options.length === 0) return '';
+  if (options.length === 1) return ` Did you mean ${JSON.stringify(options[0])}?`;
+  const list = options.map((key) => `${JSON.stringify(key)} (${EXACT.get(key)?.plural ?? key})`);
+  return ` Did you mean ${list.slice(0, -1).join(', ')} or ${list[list.length - 1] ?? ''}?`;
 };
 
 export const findUnit = (unit: unknown): ResolvedUnit => {
@@ -100,8 +139,7 @@ export const findUnit = (unit: unknown): ResolvedUnit => {
   }
   const found = lookup(unit);
   if (found) return found;
-  const hint = suggest(unit);
-  throw new MetricError('UNKNOWN_UNIT', `Unknown unit ${JSON.stringify(unit)}.${hint ? ` Did you mean ${JSON.stringify(hint)}?` : ''}`);
+  throw new MetricError('UNKNOWN_UNIT', `Unknown unit ${JSON.stringify(unit)}.${hint(unit)}`);
 };
 
 export const unitsIn = (dimension: Dimension): readonly ResolvedUnit[] => BY_DIMENSION.get(dimension) ?? [];

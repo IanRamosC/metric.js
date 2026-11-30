@@ -1,7 +1,7 @@
 // Type-level tests: compiled with `npm run test:types`, never executed.
 // Imports resolve to the built declarations through the package's own "exports".
 // Every @ts-expect-error must be needed, or tsc fails.
-import metric, { convert, describe, isUnit, parse, units, version, type Dimension, type FluentQuantity, type UnitInfo, type UnitKey } from 'metricjs';
+import metric, { convert, describe, isUnit, parse, units, version, type Dimension, type FluentQuantity, type UnitInfo, type UnitKey, type UnitOf } from 'metricjs';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const assertType = <T extends true>(): T => true as T;
@@ -118,3 +118,15 @@ toMeters(1, 'mi');
 // @ts-expect-error: not a length unit
 toMeters(1, 'kg');
 void cups;
+
+// Wrong units name the problem in the parameter type
+assertType<Equal<UnitOf<'length', 'kg'>, 'kg is not a unit of length'>>();
+assertType<Equal<UnitOf<'length', 'km'>, 'km'>>();
+assertType<Equal<UnitOf<Dimension, 'nope'>, 'nope is not a known unit'>>();
+convert(1, 'km').as('mi');
+convert(1, 'km').to('kilometres');
+parse('1 km').to('kg');
+// @ts-expect-error: mass unit
+convert(1, 'km').as('kg');
+// @ts-expect-error: unknown unit for a parsed quantity
+parse('1 km').to('nope');

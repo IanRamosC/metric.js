@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0.0-beta.1
+
+From testing beta.0:
+
+- Fix: comparing quantities (`a > b`) compared their text, so `10 km > 9 km` was false.
+  Numeric use of a quantity now throws `INVALID_VALUE`; string use is unchanged.
+- Fix: `format()` is about 20 times faster; it reuses `Intl.NumberFormat` objects.
+- Fix: `format()` without `digits` shows small values to 2 significant digits
+  (`0.004 m`) instead of `0 m`.
+- New: `toBest()` uses pints and quarts, so 1 L in US units is `1.06 qt`, and `3 pt` is
+  `1.5 qt` rather than `6 cup`.
+- New: `parse()` reads fractions (`1 1/2 cups`). `fl oz`, `sq ft` (and other `sq`
+  units), `hrs`, `mins`, `secs`, `wks`, `yrs`, `m^2`, `° C` and `km / h` are accepted
+  everywhere.
+- New: "did you mean" lists units that differ only in case (`mb`: `MB` or `Mb`) and
+  prefers units with the same start (`kmm`: `km`).
+- New: a unit from the wrong dimension is a readable TypeScript error
+  (`"kg is not a unit of length"`).
+
 ## 2.0.0-beta.0
 
 A rewrite in TypeScript with a new string API. 1.x code keeps working;

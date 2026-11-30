@@ -86,8 +86,8 @@ describe('format', () => {
   });
 
   it('never prints -0', () => {
-    assert.equal(convert(-0.001, 'm').format(), '0 m');
-    assert.equal(convert(-0.001, 'm').format({ style: 'long' }), '0 meters');
+    assert.equal(convert(-0.001, 'm').format({ digits: 2 }), '0 m');
+    assert.equal(convert(-0.001, 'm').format({ digits: 2, style: 'long' }), '0 meters');
   });
 
   it('rejects bad options with MetricError', () => {

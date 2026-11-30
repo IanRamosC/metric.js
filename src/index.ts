@@ -7,7 +7,7 @@ import type { Helpers, LegacyHelpers } from './types.js';
 import { VERSION } from './version.js';
 
 export type { ErrorCode } from './errors.js';
-export type { BestOptions, FormatOptions, Quantity } from './quantity.js';
+export type { BestOptions, FormatOptions, Quantity, UnitOf } from './quantity.js';
 export type { UnitInfo } from './registry.js';
 export type { DeprecatedToMethods, FluentQuantity, Helpers, LegacyHelpers, ToMethods } from './types.js';
 export type { Dimension, DimensionOf, Helper, System, UnitKey, UnitSymbol } from './units/index.js';

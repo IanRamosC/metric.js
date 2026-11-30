@@ -86,7 +86,7 @@ describe('convert', () => {
   });
 
   it('suggests a close unit', () => {
-    assert.throws(() => convert(1, 'mb'), { code: 'UNKNOWN_UNIT', message: 'Unknown unit "mb". Did you mean "Mb"?' });
+    assert.throws(() => convert(1, 'mb'), { code: 'UNKNOWN_UNIT', message: 'Unknown unit "mb". Did you mean "MB" (megabytes) or "Mb" (megabits)?' });
     assert.throws(() => convert(1, 'kms'), { message: 'Unknown unit "kms". Did you mean "km"?' });
     assert.throws(() => convert(1, 'parsec'), { message: 'Unknown unit "parsec".' });
     assert.throws(() => convert(1, 5), code('UNKNOWN_UNIT'));

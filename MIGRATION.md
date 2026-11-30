@@ -20,6 +20,7 @@ every other 1.x helper and method still exist, through `require()`,
 | Errors were plain `Error`s with free-form messages | Errors are `MetricError` with a `code` (see the README). Check `error.code`, not the message. |
 | `metric.value` and `metric.setValue()` exposed internal state | Removed. Keep the quantity instead: `const length = metric.meters(5)`. |
 | `new Number(3)` and `[5]` were accepted as values | Rejected with `INVALID_VALUE`; pass a number or numeric string. |
+| Quantities had no number or string value: `a > b` was always `false`, `+q` was `NaN`, `String(q)` was `[object Object]` | `String(q)` and templates give `"5 m"`. Numeric use (`a > b`, `q * 2`) throws `INVALID_VALUE`; compare `a.to('m') > b.to('m')`. |
 | `Object.keys(metric.meters(1))` listed the to-methods | A quantity's own keys are `value`, `unit` and `dimension`; to-methods are on its prototype. They still work when detached (`const { toFeet } = q`). |
 | Results were raw floats (`1.1 m` → `110.00000000000001 cm`) | Rounded to 15 significant digits (`110`); temperatures also to 10 decimal places. |
 | Some constants were approximate | Exact definitions, a change already made in 1.0.2. |
