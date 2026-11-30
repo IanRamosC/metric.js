@@ -42,7 +42,7 @@ Node 22 or later, or any modern browser:
 </script>
 ```
 
-Upgrading from 1.x? See [MIGRATION.md](./MIGRATION.md). Your 1.x code keeps working.
+Upgrading from 1.x? See [MIGRATION.md](https://github.com/IanRamosC/metric.js/blob/master/MIGRATION.md), and [CHANGELOG.md](https://github.com/IanRamosC/metric.js/blob/master/CHANGELOG.md) for every release. Your 1.x code keeps working.
 
 ## Usage
 
@@ -96,7 +96,7 @@ convert(1234.5, 'm').format({ locale: 'de-DE' }) // "1.234,5 m"
 String(convert(100, 'C'))                        // "100 °C"
 ```
 
-Options: `digits` (maximum fraction digits, default 2), `style` (`'short'` or `'long'`) and `locale` (default `en-US`, so output is the same on every machine). Without `digits`, a value that would round to 0 shows 2 significant digits instead: `convert(0.004, 'm').format()` is `"0.004 m"`. Pass `digits` to always round: `format({ digits: 2 })` is `"0 m"`.
+Options: `digits` (maximum fraction digits, default 2), `style` (`'short'` or `'long'`) and `locale` (default `en-US`, so output is the same on every machine). Without `digits`, a value that would round to 0 shows 2 significant digits instead: `convert(0.004, 'm').format()` is `"0.004 m"`, and below 0.000001 it switches to scientific notation (`"1E-20 m"`). Pass `digits` to always round: `format({ digits: 2 })` is `"0 m"`.
 
 A quantity turns into this text in templates and concatenation (`` `${q}` ``), but not into a number: `a > b` would compare text, and `"10 km" < "9 km"`. So numeric use throws `INVALID_VALUE`. Compare values in one unit instead:
 
@@ -105,6 +105,8 @@ const a = convert(10, 'km'), b = convert(9000, 'm')
 a > b                    // throws MetricError
 a.to('km') > b.to('km')  // true
 ```
+
+`sort()` can't be caught the same way, because it compares text without asking for a number: `[10 m, 9 m, 100 m].sort()` gives `10 m, 100 m, 9 m`. Pass a comparison: `.sort((a, b) => a.to('m') - b.to('m'))`.
 
 ### Parse
 
@@ -118,7 +120,7 @@ parse('1 1/2 cups').value      // 1.5
 parse('10 sq ft').unit         // "ft²"
 ```
 
-Fractions (`1/2`, `1 1/2`), typed-out symbols (`m^2`, `° C`, `km / h`) and common abbreviations (`fl oz`, `sq ft`, `hrs`, `mins`) work in `parse()`, `convert()` and `isUnit()`. Commas are rejected rather than guessed, since `1,000` could mean a thousand or one.
+Fractions (`1/2`, `1 1/2`, `1½`), typed-out symbols (`m^2`, `° C`, `km / h`) and common abbreviations (`fl oz`, `sq ft`, `hrs`, `mins`, `72 degrees F`) work in `parse()`, `convert()` and `isUnit()`. Mixed units such as `5 ft 11 in` are not supported yet. Commas are rejected rather than guessed, since `1,000` could mean a thousand or one.
 
 ### Look up units
 
@@ -164,7 +166,7 @@ const unit: string = getUnitFromUser()
 if (isUnit(unit)) convert(1, unit) // narrowed
 ```
 
-A unit from the wrong dimension fails with a message in the parameter type: `Argument of type '"kg"' is not assignable to parameter of type '"kg is not a unit of length"'`.
+A unit from the wrong dimension, or an unknown one, fails with a message in the parameter type: `Argument of type '"kg"' is not assignable to parameter of type '"kg is not a unit of length"'`, or `'"kmm is not a known unit"'` in `convert()`. A `UnitKey<'length'>` in your own function's signature still lists every accepted spelling when it fails, since TypeScript prints the type as declared.
 
 The types accept every symbol, alias, name and plural in the tables, plus British spellings (`kilometres`). The runtime is more lenient: names also match in any case (`Kilometers`), so for strings from users, check them with `isUnit()`. A quantity whose dimension isn't known at compile time, like the result of `parse()`, accepts any unit in `.to()` and checks it at runtime.
 
@@ -285,8 +287,8 @@ Tested with TypeScript 5.0 to 7.0, for ESM, CommonJS and bundler module settings
 | Symbol | Name | Also accepts | Fluent |
 |---|---|---|---|
 | `K` | kelvin |  | `kelvin()` |
-| `°C` | degree Celsius | `C` `degC` `℃` `celsius` `Celsius` | `celsius()` |
-| `°F` | degree Fahrenheit | `F` `degF` `℉` `fahrenheit` `Fahrenheit` | `fahrenheit()` |
+| `°C` | degree Celsius | `C` `degC` `℃` `celsius` `Celsius` `degrees C` `degree C` `deg C` | `celsius()` |
+| `°F` | degree Fahrenheit | `F` `degF` `℉` `fahrenheit` `Fahrenheit` `degrees F` `degree F` `deg F` | `fahrenheit()` |
 | `°R` | degree Rankine | `R` `degR` `rankine` `Rankine` | `rankine()` |
 
 </details>

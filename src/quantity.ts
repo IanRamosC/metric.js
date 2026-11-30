@@ -39,11 +39,11 @@ export const convertValue = (value: number, from: ResolvedUnit, to: ResolvedUnit
   return result + 0;
 };
 
-export interface BestOptions<D extends Dimension> {
+export interface BestOptions<D extends Dimension, U extends readonly string[] = readonly UnitKey<D>[]> {
   /** Measurement system to pick from. Defaults to the source unit's; units outside a system (`other`) are returned unchanged. */
   readonly system?: System;
   /** Pick from exactly these units instead. */
-  readonly units?: readonly UnitKey<D>[];
+  readonly units?: { readonly [K in keyof U]: UnitOf<D, U[K] & string> };
 }
 
 export interface FormatOptions {
@@ -90,7 +90,9 @@ export class Quantity<D extends Dimension = Dimension> {
   }
 
   /** Re-express in the most readable unit: the largest one where the value is at least 1. */
-  toBest(options: BestOptions<D> = {}): FluentQuantity<D> {
+  toBest<const U extends readonly (UnitKey<D> | (string & {}))[] = readonly UnitKey<D>[]>(
+    options: BestOptions<D, U> = {},
+  ): FluentQuantity<D> {
     const from = unitOf(this);
     const self = this as unknown as FluentQuantity<D>;
     if (this.value === 0) return self;
@@ -138,7 +140,7 @@ export class Quantity<D extends Dimension = Dimension> {
     // follows the printed number (1.005 prints as 1.01: plural).
     let printed = Number(numberFormat('en-US', rounding, false).format(this.value));
     if (printed === 0 && this.value !== 0 && digits === undefined) {
-      rounding = 'significant';
+      rounding = Math.abs(this.value) < 1e-6 ? 'scientific' : 'significant';
       printed = Number(numberFormat('en-US', rounding, false).format(this.value));
     }
     const unit = unitOf(this);
@@ -166,8 +168,8 @@ export class Quantity<D extends Dimension = Dimension> {
   }
 }
 
-/** Fraction digits, or 2 significant digits for values that would round to 0. */
-type Rounding = number | 'significant';
+/** Fraction digits, or 2 significant digits for values that would round to 0 (scientific below 1e-6). */
+type Rounding = number | 'significant' | 'scientific';
 
 const FORMATTERS = new Map<string, Intl.NumberFormat>();
 
@@ -178,7 +180,8 @@ const numberFormat = (locale: string, rounding: Rounding, grouping: boolean): In
   if (!formatter) {
     try {
       formatter = new Intl.NumberFormat(locale, {
-        ...(rounding === 'significant' ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: rounding }),
+        ...(typeof rounding === 'number' ? { maximumFractionDigits: rounding } : { maximumSignificantDigits: 2 }),
+        ...(rounding === 'scientific' ? { notation: 'scientific' as const } : {}),
         // Leave grouping at the locale default, which differs from `true` in some locales
         ...(grouping ? {} : { useGrouping: false }),
       });
@@ -216,5 +219,7 @@ export const create = (value: number, unit: ResolvedUnit): Quantity => {
 };
 
 /** Start a conversion: `convert(5, 'km').to('mi')`. */
-export const convert = <const U extends UnitKey>(value: number | string, unit: U): FluentQuantity<DimensionOf<U>> =>
-  create(toNumber(value), findUnit(unit)) as FluentQuantity<DimensionOf<U>>;
+export const convert = <const U extends UnitKey | (string & {})>(
+  value: number | string,
+  unit: UnitOf<Dimension, U>,
+): FluentQuantity<DimensionOf<U>> => create(toNumber(value), findUnit(unit)) as FluentQuantity<DimensionOf<U>>;

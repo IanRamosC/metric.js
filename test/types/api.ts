@@ -130,3 +130,16 @@ parse('1 km').to('kg');
 convert(1, 'km').as('kg');
 // @ts-expect-error: unknown unit for a parsed quantity
 parse('1 km').to('nope');
+
+// convert() and toBest({ units }) name the problem too
+convert(1, 'km').toBest({ units: ['m', 'mi', 'kilometres'] });
+const bestUnits: readonly UnitKey<'length'>[] = ['m', 'km'];
+convert(1, 'km').toBest({ units: bestUnits });
+// @ts-expect-error: unknown unit
+convert(1, 'kmm');
+// @ts-expect-error: mass unit in a length toBest
+convert(1, 'km').toBest({ units: ['m', 'kg'] });
+const fromUser: string = 'km';
+// @ts-expect-error: plain strings need isUnit() first
+convert(1, fromUser);
+if (isUnit(fromUser)) convert(1, fromUser);

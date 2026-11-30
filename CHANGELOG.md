@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0-beta.2
+
+From testing beta.1:
+
+- New: `parse()` reads `½`-style fractions (`1½ cups`) and `72 degrees F`, `deg C`.
+- New: `convert()` and `toBest({ units })` also name a wrong unit in TypeScript errors
+  (`"kmm is not a known unit"`, `"kg is not a unit of length"`).
+- Changed: `format()` shows values below 0.000001 in scientific notation (`1E-20 m`).
+- Docs: sorting quantities, and links to MIGRATION.md and CHANGELOG.md that work
+  outside GitHub.
+
 ## 2.0.0-beta.1
 
 From testing beta.0:

@@ -111,3 +111,27 @@ describe('suggestions', () => {
     assert.throws(() => convert(1, 'KG'), { message: 'Unknown unit "KG". Did you mean "kg"?' });
   });
 });
+
+describe('beta.1 feedback', () => {
+  it('parses unicode fractions', () => {
+    assert.equal(parse('½ cup').value, 0.5);
+    assert.equal(parse('1½ cups').value, 1.5);
+    assert.equal(parse('2 ¾ in').value, 2.75);
+    assert.equal(parse('-⅛ in').value, -0.125);
+    assert.equal(parse('⅓ cup').value, 1 / 3);
+  });
+
+  it('parses degrees written out', () => {
+    for (const input of ['72 degrees F', '72 degree F', '72 deg F', '72 Degrees f']) assert.equal(parse(input).unit, '°F', input);
+    assert.equal(parse('20 degrees C').unit, '°C');
+    assert.equal(parse('20 deg C').unit, '°C');
+  });
+
+  it('uses scientific notation for very small values', () => {
+    assert.equal(convert(1e-20, 'm').format(), '1E-20 m');
+    assert.equal(convert(-1.234e-9, 'm').format(), '-1.2E-9 m');
+    assert.equal(convert(1e-20, 'm').format({ style: 'long' }), '1E-20 meters');
+    assert.equal(convert(0.00012, 'm').format(), '0.00012 m');
+    assert.equal(convert(1e-20, 'm').format({ digits: 2 }), '0 m');
+  });
+});
