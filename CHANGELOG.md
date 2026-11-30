@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+The same code as 2.0.0-rc.0. Everything new since 1.x is in the entries below, from
+2.0.0-beta.0 up; to upgrade, see [MIGRATION.md](./MIGRATION.md).
+
 ## 2.0.0-rc.0
 
 Release candidate: 2.0.0 will be this code with only the version changed.

@@ -404,7 +404,7 @@ Tested with TypeScript 5.0 to 7.0, for ESM, CommonJS and bundler module settings
 
 ## Roadmap
 
-Not in 2.0, but possible later: arithmetic between quantities, compound units (km/h from km ÷ h), user-defined units, currency and localized unit names. Open an issue if you need one.
+Not in 2.0, but possible later: mixed amounts (`5 ft 11 in`), arithmetic between quantities, compound units (km/h from km ÷ h), user-defined units, currency and localized unit names. Open an issue if you need one.
 
 ## Development
 
