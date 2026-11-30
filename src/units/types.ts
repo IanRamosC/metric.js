@@ -8,9 +8,10 @@ export interface UnitDef {
   /** Canonical symbol, e.g. `km`, `°C`, `ft²`. Case-sensitive. */
   readonly symbol: string;
   readonly name: string;
-  readonly plural: string;
-  /** Name of the fluent helper, e.g. `metric.kilometers(5)`. */
-  readonly helper: string;
+  /** Defaults to the name plus "s". */
+  readonly plural?: string;
+  /** Name of the fluent helper, e.g. `metric.kilometers(5)`. Defaults to the plural in camelCase. */
+  readonly helper?: string;
   /** How many base units one of this unit is worth. */
   readonly factor: number;
   /** For affine units (temperature): base = (value + offset) * factor. */

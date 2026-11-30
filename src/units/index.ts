@@ -37,11 +37,20 @@ export type Dimension = keyof Tables;
 
 type Def<D extends Dimension> = Tables[D][number];
 type AliasOf<U> = U extends { readonly aliases: readonly (infer A extends string)[] } ? A : never;
+/** `cubic meters` → `cubicMeters`, as the runtime derives helper names. */
+type Camel<S extends string> = S extends `${infer A} ${infer B}` ? `${A}${Capitalize<Camel<B>>}` : S;
+/** A table entry's plural: given, or the name plus "s". */
+type PluralOf<U> = U extends { readonly plural: infer P extends string }
+  ? P
+  : U extends { readonly name: infer N extends string }
+    ? `${N}s`
+    : never;
+type HelperOf<U> = U extends { readonly helper: infer H extends string } ? H : Camel<PluralOf<U>>;
 
 /** Canonical unit symbols, optionally limited to one dimension. */
 export type UnitSymbol<D extends Dimension = Dimension> = D extends Dimension ? Def<D>['symbol'] : never;
 
-type Spelling<D extends Dimension> = Def<D>['symbol'] | Def<D>['name'] | Def<D>['plural'] | AliasOf<Def<D>>;
+type Spelling<D extends Dimension> = Def<D>['symbol'] | Def<D>['name'] | PluralOf<Def<D>> | AliasOf<Def<D>>;
 
 /** British spellings of the names: kilometre, millilitres, metres per second. */
 type British<K extends string> = K extends `${infer A}meter${infer B}`
@@ -64,5 +73,5 @@ export type DimensionOf<K extends string> = {
 }[Dimension];
 
 /** Fluent helper names, optionally limited to one dimension. */
-export type Helper<D extends Dimension = Dimension> = D extends Dimension ? Def<D>['helper'] : never;
+export type Helper<D extends Dimension = Dimension> = D extends Dimension ? HelperOf<Def<D>> : never;
 

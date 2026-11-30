@@ -7,8 +7,10 @@
 2.  To add a unit, add one line to its table in `src/units/<dimension>.ts`:
 
     - `symbol`: the canonical, case-sensitive symbol (`km`, `°C`, `ft²`)
-    - `name` and `plural`: lowercase except proper names (`degree Celsius`)
-    - `helper`: the fluent helper name, camelCase of the plural (`squareFeet`)
+    - `name`: lowercase except proper names (`degree Celsius`)
+    - `plural`: only when it isn't the name plus "s" (`feet`)
+    - `helper`: the fluent helper name, only when it isn't the plural in camelCase
+      (`squareFeet` is derived from `square feet`; `celsius` has to be given)
     - `factor`: how many base units one unit is worth, from an exact
       definition where one exists (cite it in your pull request)
     - `system`: `metric`, `imperial`, `us`, `iec`, `bit` or `other`

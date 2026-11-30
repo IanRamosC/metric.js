@@ -8,6 +8,8 @@ From testing beta.1:
 - New: `convert()` and `toBest({ units })` also name a wrong unit in TypeScript errors
   (`"kmm is not a known unit"`, `"kg is not a unit of length"`).
 - Changed: `format()` shows values below 0.000001 in scientific notation (`1E-20 m`).
+- Changed: the browser build is back to 6.1 kB gzipped; plurals and helper names that
+  follow the usual pattern are derived instead of stored.
 - Docs: sorting quantities, and links to MIGRATION.md and CHANGELOG.md that work
   outside GitHub.
 

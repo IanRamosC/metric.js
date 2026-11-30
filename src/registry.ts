@@ -2,6 +2,8 @@ import { MetricError, show } from './errors.js';
 import { TABLES, type Dimension, type DimensionOf, type System, type UnitDef, type UnitKey, type UnitSymbol } from './units/index.js';
 
 export interface ResolvedUnit extends UnitDef {
+  readonly plural: string;
+  readonly helper: string;
   readonly dimension: Dimension;
   readonly offset: number;
   readonly aliases: readonly string[];
@@ -29,8 +31,11 @@ const FOLDED = new Map<string, ResolvedUnit>();
 for (const dimension of DIMENSIONS) {
   const list: ResolvedUnit[] = [];
   for (const def of TABLES[dimension] as readonly UnitDef[]) {
+    const plural = def.plural ?? `${def.name}s`;
     const unit: ResolvedUnit = Object.freeze({
       ...def,
+      plural,
+      helper: def.helper ?? plural.replace(/ (\w)/g, (_, letter: string) => letter.toUpperCase()),
       dimension,
       offset: def.offset ?? 0,
       aliases: Object.freeze([...(def.aliases ?? [])]),
